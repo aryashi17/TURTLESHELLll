@@ -459,12 +459,24 @@ class LocalTransactionalStore:
     ) -> None:
         if not expr.strip().upper().startswith("SET "):
             raise ValueError(f"Unsupported UpdateExpression: {expr}")
-        assignments = [a.strip() for a in expr.strip()[4:].split(",")]
+        assignments = [a.strip() for a in re.split(r",\s*(?![^()]*\))", expr.strip()[4:]) if a.strip()]
         for assign in assignments:
             lhs_raw, rhs_raw = [s.strip() for s in assign.split("=", 1)]
             target = self._resolve_attr(lhs_raw, names)
+            if_not_exists_arith = re.match(
+                r"^if_not_exists\(([^,]+),\s*(:\w+)\)\s*([+-])\s*(:\w+)$",
+                rhs_raw,
+                flags=re.IGNORECASE,
+            )
             arith = re.match(r"^([#\w]+)\s*([+-])\s*(:\w+)$", rhs_raw)
-            if arith:
+            if if_not_exists_arith:
+                src_attr = self._resolve_attr(if_not_exists_arith.group(1), names)
+                default_val = values[if_not_exists_arith.group(2)]
+                op = if_not_exists_arith.group(3)
+                delta = values[if_not_exists_arith.group(4)]
+                base = item.get(src_attr, default_val)
+                item[target] = base + delta if op == "+" else base - delta
+            elif arith:
                 src_attr = self._resolve_attr(arith.group(1), names)
                 op = arith.group(2)
                 delta = values[arith.group(3)]

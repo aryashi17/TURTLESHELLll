@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import secrets
 import uuid
 from datetime import datetime, timezone
@@ -9,7 +10,7 @@ from typing import Any
 
 from botocore.exceptions import ClientError
 
-from common.db import build_av, get_item, scan_by_prefix, table_name, transact_write_items
+from common.db import build_av, get_item, scan_by_prefix, table_name, transact_write_items, update_item_fields
 from common.responses import (
     error_response,
     get_user_id,
@@ -21,6 +22,17 @@ from common.responses import (
 
 def _generate_4_digit_otp() -> str:
     return f"{secrets.randbelow(9000) + 1000}"
+
+
+def _sync_need_status(need_id: str) -> str | None:
+    updated_need = get_item(f"NEED#{need_id}", "META")
+    if not updated_need:
+        return None
+    remaining = int(updated_need.get("remainingQty", 0))
+    total = int(updated_need.get("totalQty", 0))
+    new_status = "FULFILLED" if remaining <= 0 else ("PARTIAL" if remaining < total else "OPEN")
+    update_item_fields(f"NEED#{need_id}", "META", {"status": new_status})
+    return new_status
 
 
 def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any]:
@@ -45,11 +57,22 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
 
     need_id = str(body.get("needId", "")).strip()
     stops = body.get("stops") or []
-    detour_km = float(body.get("detourKm", 0.0))
+    try:
+        detour_km = float(body.get("detourKm", 0.0))
+    except (TypeError, ValueError):
+        return error_response(400, "detourKm must be a valid number.", code="INVALID_DETOUR")
+    if not math.isfinite(detour_km) or detour_km < 0:
+        return error_response(400, "detourKm must be a finite non-negative number.", code="INVALID_DETOUR")
 
     if not need_id or not isinstance(stops, list) or len(stops) == 0:
         return error_response(400, "needId and non-empty stops[] are required.")
 
+    need_item = get_item(f"NEED#{need_id}", "META")
+    if not need_item:
+        return error_response(404, f"Need {need_id} not found.", code="NEED_NOT_FOUND")
+
+    need_category = str(need_item.get("category", "")).strip()
+    seen_offer_ids: set[str] = set()
     normalized_stops: list[dict[str, Any]] = []
     bundle_total = 0
     for stop in stops:
@@ -60,21 +83,36 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
             return error_response(400, "Each stop must specify integer qty > 0.")
         if not offer_id or qty <= 0:
             return error_response(400, "Each stop must include valid offerId and qty > 0.")
+        if offer_id in seen_offer_ids:
+            return error_response(
+                400,
+                f"Duplicate offerId {offer_id} in stops[]. Combine quantities per donor.",
+                code="DUPLICATE_STOP",
+            )
+        seen_offer_ids.add(offer_id)
+
         donor_item = get_item(f"DONOR#{offer_id}", "META")
+        if not donor_item:
+            return error_response(404, f"Donation offer {offer_id} not found.", code="DONOR_NOT_FOUND")
+
+        donor_category = str(donor_item.get("category", "")).strip()
+        if need_category and donor_category and donor_category != need_category:
+            return error_response(
+                400,
+                f"Offer {offer_id} category '{donor_category}' does not match need category '{need_category}'.",
+                code="CATEGORY_MISMATCH",
+            )
+
         normalized_stops.append(
             {
                 "offerId": offer_id,
                 "qty": qty,
-                "title": (donor_item or {}).get("title", f"{qty} items"),
-                "lat": (donor_item or {}).get("lat", stop.get("lat")),
-                "lng": (donor_item or {}).get("lng", stop.get("lng")),
+                "title": donor_item.get("title", f"{qty} items"),
+                "lat": donor_item.get("lat", stop.get("lat")),
+                "lng": donor_item.get("lng", stop.get("lng")),
             }
         )
         bundle_total += qty
-
-    need_item = get_item(f"NEED#{need_id}", "META")
-    if not need_item:
-        return error_response(404, f"Need {need_id} not found.")
 
     relay_id = f"r_{uuid.uuid4().hex[:10]}"
     otp = _generate_4_digit_otp()
@@ -101,10 +139,13 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
                     "Key": {"PK": {"S": f"DONOR#{stop['offerId']}"}, "SK": {"S": "META"}},
                     "UpdateExpression": (
                         "SET availableQty = availableQty - :q, "
-                        "reservedQty = reservedQty + :q"
+                        "reservedQty = if_not_exists(reservedQty, :zero) + :q"
                     ),
                     "ConditionExpression": "availableQty >= :q",
-                    "ExpressionAttributeValues": {":q": {"N": str(stop["qty"])}},
+                    "ExpressionAttributeValues": {
+                        ":q": {"N": str(stop["qty"])},
+                        ":zero": {"N": "0"},
+                    },
                 }
             }
             for stop in normalized_stops
@@ -137,6 +178,8 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
         transact_write_items(transact_items)
     except ClientError as exc:
         return map_dynamodb_error(exc)
+
+    _sync_need_status(need_id)
 
     return json_response(
         201,

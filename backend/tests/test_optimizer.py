@@ -94,8 +94,51 @@ class TestRouteOptimizer(unittest.TestCase):
         self.assertEqual(bundle["totalFulfilled"], 20)
         self.assertEqual({s["offerId"] for s in bundle["stops"]}, {d1["offerId"], d2["offerId"], d3["offerId"]})
         self.assertEqual(sorted(s["qty"] for s in bundle["stops"]), [5, 5, 10])
+        self.assertTrue(bundle["exactMatch"])
         self.assertLessEqual(bundle["detourKm"], 2.0)
         self.assertEqual(len(resp["corridorAnimals"]), 1)
+
+    def test_exact_subset_match_when_greedy_would_shortfall(self) -> None:
+        need = {
+            "needId": "n_exact20",
+            "title": "Need 20 Exact",
+            "category": "winter_clothes",
+            "remainingQty": 20,
+            "lat": 26.929,
+            "lng": 75.819,
+            "urgencyScore": 9,
+        }
+        # Closest donor has 12, leaving 8 remaining; other donors have 10 and 10
+        donors = [
+            {"offerId": "d_12", "category": "winter_clothes", "availableQty": 12, "lat": 26.915, "lng": 75.790},
+            {"offerId": "d_10a", "category": "winter_clothes", "availableQty": 10, "lat": 26.920, "lng": 75.800},
+            {"offerId": "d_10b", "category": "winter_clothes", "availableQty": 10, "lat": 26.925, "lng": 75.810},
+        ]
+        # Greedy takes 12 + 8 (from d_10a) = 20 with partial take, so let's verify it still hits exactMatch=True
+        bundle = route_optimizer.build_optimal_bundle(
+            need=need,
+            donor_offers=donors,
+            origin_lat_lng=(26.91, 75.78),
+            destination_lat_lng=(26.93, 75.82),
+            max_detour_km=2.0,
+        )
+        self.assertEqual(bundle["totalFulfilled"], 20)
+        self.assertTrue(bundle["exactMatch"])
+
+    def test_invalid_coordinates_rejected(self) -> None:
+        res = route_optimizer.lambda_handler(
+            {
+                "requestContext": {"http": {"method": "POST"}},
+                "body": json.dumps(
+                    {
+                        "origin": [999, 26.91],
+                        "destination": [75.82, 26.93],
+                        "maxDetourKm": 2.0,
+                    }
+                ),
+            }
+        )
+        self.assertEqual(res["statusCode"], 400)
 
 
 if __name__ == "__main__":

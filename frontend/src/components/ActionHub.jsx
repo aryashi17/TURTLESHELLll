@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Camera,
   HeartHandshake,
@@ -6,6 +6,7 @@ import {
   PackagePlus,
   PawPrint,
   Sparkles,
+  X,
 } from "lucide-react";
 import { apiFetch, uploadFileToPresignedUrl } from "../api.js";
 import {
@@ -15,6 +16,23 @@ import {
   LOCATION_PRESETS,
   RELIEF_CATEGORIES,
 } from "../constants.js";
+
+function useFilePreview(file) {
+  const [previewUrl, setPreviewUrl] = useState(null);
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return previewUrl;
+}
+
+const INPUT_CLASS =
+  "w-full px-3 py-2 rounded-xl bg-hearth-950/90 border border-cream-100/12 focus:border-amberwarm-400/60 focus:outline-none text-xs text-cream-50 placeholder:text-cream-300/40 transition";
 
 export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
   const [submitting, setSubmitting] = useState(null);
@@ -51,6 +69,8 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
   });
 
   const [aiStatus, setAiStatus] = useState(null);
+  const donationPreview = useFilePreview(donationForm.file);
+  const animalPreview = useFilePreview(animalForm.file);
 
   const ensureAuth = () => {
     if (!member) {
@@ -185,27 +205,27 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
     ITEM_PRESETS_BY_CATEGORY[donationForm.category] || ITEM_PRESETS_BY_CATEGORY.winter_clothes;
 
   return (
-    <div className="space-y-4">
-      <div className="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-4 animate-fade-up">
+      <div className="frost-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-white">Unified Action Hub</h2>
-          <p className="text-xs text-slate-400">
-            Zero role lock-in: Old Age Homes, Orphanages, Govt Schools, NGOs, and commuters can all
-            raise needs, donate surplus, or rescue street animals.
+          <h2 className="font-display text-xl font-semibold text-cream-50">Unified Action Hub</h2>
+          <p className="text-xs text-cream-300/75 mt-0.5">
+            One account, zero role lock-in: raise shelter needs, share surplus inventory, or pin
+            street animals needing warmth.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {!member && (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold flex items-center gap-1.5"
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 text-hearth-950 text-xs font-bold shadow-hearth flex items-center gap-1.5"
             >
               <LogIn className="w-3.5 h-3.5" /> Sign In to Publish
             </button>
           )}
           {aiStatus && (
-            <span className="text-xs px-3 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-500/30 flex items-center gap-1.5">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-amberwarm-400/15 text-amberwarm-300 border border-amberwarm-400/30 flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" /> {aiStatus}
             </span>
           )}
@@ -216,26 +236,38 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
         {/* Card 1: Raise a Need */}
         <form
           onSubmit={handleCreateNeed}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between"
+          className="frost-card rounded-3xl p-5 space-y-4 flex flex-col justify-between border-t-2 border-t-glacier-300/70"
         >
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-blue-300 font-bold text-sm">
-              <HeartHandshake className="w-4 h-4" /> Raise a Need
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-glacier-400/15 border border-glacier-300/30 flex items-center justify-center">
+                <HeartHandshake className="w-4 h-4 text-glacier-200" />
+              </div>
+              <div>
+                <div className="font-display text-lg font-semibold text-cream-50 leading-none">
+                  Raise a Need
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-glacier-300/80 mt-0.5">
+                  Shelter &bull; School &bull; Home
+                </div>
+              </div>
             </div>
 
-            <label className="block text-[11px] text-slate-400">
+            <label className="block text-[11px] text-cream-300/75">
               Resident / Institution Type
               <select
                 value={needForm.residentType}
                 onChange={(e) => setNeedForm({ ...needForm, residentType: e.target.value })}
-                className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} mt-1`}
               >
                 {ENTITY_TYPES.filter((t) => t.id !== "individual").map((t) => (
-                  <option key={t.id} value={t.id}>
+                  <option key={t.id} value={t.id} className="bg-hearth-900">
                     {t.label}
                   </option>
                 ))}
-                <option value="individual">Individual / Family in Need</option>
+                <option value="individual" className="bg-hearth-900">
+                  Individual / Family in Need
+                </option>
               </select>
             </label>
 
@@ -243,10 +275,10 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
               <select
                 value={needForm.category}
                 onChange={(e) => setNeedForm({ ...needForm, category: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={INPUT_CLASS}
               >
                 {RELIEF_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
+                  <option key={c.id} value={c.id} className="bg-hearth-900">
                     {c.id}
                   </option>
                 ))}
@@ -258,11 +290,11 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                 value={needForm.totalQty}
                 onChange={(e) => setNeedForm({ ...needForm, totalQty: e.target.value })}
                 placeholder="Qty"
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
 
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {needItemPresets.map((item) => (
                 <button
                   key={item}
@@ -277,10 +309,10 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                       }: Need ${prev.totalQty} ${item}`,
                     }))
                   }
-                  className={`px-2 py-0.5 rounded-lg text-[10px] border transition ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition ${
                     needForm.itemType === item
-                      ? "bg-blue-500/20 border-blue-400 text-blue-200"
-                      : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
+                      ? "bg-glacier-400/20 border-glacier-300/60 text-glacier-200"
+                      : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70 hover:text-cream-100"
                   }`}
                 >
                   {item}
@@ -294,19 +326,19 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
               value={needForm.title}
               onChange={(e) => setNeedForm({ ...needForm, title: e.target.value })}
               placeholder="Title (e.g. Orphanage: Need 15 Wool Sweaters)"
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              className={INPUT_CLASS}
             />
 
             <select
               onChange={(e) => applyPreset(setNeedForm, e.target.value)}
               defaultValue=""
-              className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300"
+              className={`${INPUT_CLASS} text-cream-200`}
             >
-              <option value="" disabled>
+              <option value="" disabled className="bg-hearth-900">
                 Quick Location Preset (optional)
               </option>
               {LOCATION_PRESETS.map((p) => (
-                <option key={p.label} value={p.label}>
+                <option key={p.label} value={p.label} className="bg-hearth-900">
                   {p.label}
                 </option>
               ))}
@@ -318,14 +350,14 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                 step="any"
                 value={needForm.lat}
                 onChange={(e) => setNeedForm({ ...needForm, lat: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
               <input
                 type="number"
                 step="any"
                 value={needForm.lng}
                 onChange={(e) => setNeedForm({ ...needForm, lng: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
 
@@ -334,13 +366,13 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
               value={needForm.notes}
               onChange={(e) => setNeedForm({ ...needForm, notes: e.target.value })}
               placeholder="Residents / School / Shelter details"
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              className={INPUT_CLASS}
             />
           </div>
           <button
             type="submit"
             disabled={submitting === "need"}
-            className="w-full py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold transition"
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-glacier-300 to-glacier-400 hover:opacity-95 disabled:opacity-50 text-hearth-950 text-xs font-bold shadow-glacier transition"
           >
             {submitting === "need" ? "Publishing Need..." : "Publish Relief Need"}
           </button>
@@ -349,21 +381,31 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
         {/* Card 2: Offer Surplus Goods */}
         <form
           onSubmit={handleCreateDonation}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between"
+          className="frost-card rounded-3xl p-5 space-y-4 flex flex-col justify-between border-t-2 border-t-pine-400/75"
         >
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-emerald-300 font-bold text-sm">
-              <PackagePlus className="w-4 h-4" /> Offer Surplus Goods
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-pine-500/15 border border-pine-400/30 flex items-center justify-center">
+                <PackagePlus className="w-4 h-4 text-pine-300" />
+              </div>
+              <div>
+                <div className="font-display text-lg font-semibold text-cream-50 leading-none">
+                  Offer Surplus
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-pine-300/80 mt-0.5">
+                  Multi-Donor Pool
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2">
               <select
                 value={donationForm.category}
                 onChange={(e) => setDonationForm({ ...donationForm, category: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={INPUT_CLASS}
               >
                 {RELIEF_CATEGORIES.map((c) => (
-                  <option key={c.id} value={c.id}>
+                  <option key={c.id} value={c.id} className="bg-hearth-900">
                     {c.id}
                   </option>
                 ))}
@@ -375,11 +417,11 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                 value={donationForm.qty}
                 onChange={(e) => setDonationForm({ ...donationForm, qty: e.target.value })}
                 placeholder="Qty"
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
 
-            <div className="flex flex-wrap gap-1">
+            <div className="flex flex-wrap gap-1.5">
               {donationItemPresets.map((item) => (
                 <button
                   key={item}
@@ -391,10 +433,10 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                       title: `${prev.qty} ${item}`,
                     }))
                   }
-                  className={`px-2 py-0.5 rounded-lg text-[10px] border transition ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition ${
                     donationForm.itemType === item
-                      ? "bg-emerald-500/20 border-emerald-400 text-emerald-200"
-                      : "bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200"
+                      ? "bg-pine-500/20 border-pine-400/60 text-pine-300"
+                      : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70 hover:text-cream-100"
                   }`}
                 >
                   {item}
@@ -407,19 +449,19 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
               value={donationForm.title}
               onChange={(e) => setDonationForm({ ...donationForm, title: e.target.value })}
               placeholder="Offer summary (e.g. 10 Wool Sweaters)"
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              className={INPUT_CLASS}
             />
 
             <select
               onChange={(e) => applyPreset(setDonationForm, e.target.value)}
               defaultValue=""
-              className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300"
+              className={`${INPUT_CLASS} text-cream-200`}
             >
-              <option value="" disabled>
+              <option value="" disabled className="bg-hearth-900">
                 Quick Location Preset (optional)
               </option>
               {LOCATION_PRESETS.map((p) => (
-                <option key={p.label} value={p.label}>
+                <option key={p.label} value={p.label} className="bg-hearth-900">
                   {p.label}
                 </option>
               ))}
@@ -431,36 +473,52 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                 step="any"
                 value={donationForm.lat}
                 onChange={(e) => setDonationForm({ ...donationForm, lat: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
               <input
                 type="number"
                 step="any"
                 value={donationForm.lng}
                 onChange={(e) => setDonationForm({ ...donationForm, lng: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
 
-            <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-dashed border-slate-700 text-xs text-slate-300 cursor-pointer">
-              <Camera className="w-4 h-4 text-emerald-400" />
-              <span>
-                {donationForm.file ? donationForm.file.name : "Optional photo (S3 -> Rekognition)"}
-              </span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) =>
-                  setDonationForm({ ...donationForm, file: e.target.files?.[0] || null })
-                }
-              />
-            </label>
+            {donationPreview ? (
+              <div className="relative rounded-2xl overflow-hidden border border-pine-400/35">
+                <img
+                  src={donationPreview}
+                  alt="Donation preview"
+                  className="w-full h-24 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setDonationForm({ ...donationForm, file: null })}
+                  className="absolute top-2 right-2 p-1 rounded-full bg-hearth-950/80 text-cream-100 hover:bg-rose-500 transition"
+                  aria-label="Remove photo"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-hearth-950/70 border border-dashed border-pine-400/35 text-xs text-cream-200 cursor-pointer hover:border-pine-400/70 transition">
+                <Camera className="w-4 h-4 text-pine-300 shrink-0" />
+                <span className="truncate">Optional photo (S3 &rarr; Rekognition)</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) =>
+                    setDonationForm({ ...donationForm, file: e.target.files?.[0] || null })
+                  }
+                />
+              </label>
+            )}
           </div>
           <button
             type="submit"
             disabled={submitting === "donation"}
-            className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition"
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-pine-400 to-pine-500 hover:opacity-95 disabled:opacity-50 text-hearth-950 text-xs font-bold transition"
           >
             {submitting === "donation" ? "Publishing Offer..." : "Offer Surplus Inventory"}
           </button>
@@ -469,22 +527,32 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
         {/* Card 3: Pin a Street Animal */}
         <form
           onSubmit={handleCreateAnimal}
-          className="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-3 flex flex-col justify-between"
+          className="frost-card rounded-3xl p-5 space-y-4 flex flex-col justify-between border-t-2 border-t-amberwarm-400/80"
         >
-          <div className="space-y-2.5">
-            <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
-              <PawPrint className="w-4 h-4" /> Pin a Street Animal
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-amberwarm-400/15 border border-amberwarm-400/35 flex items-center justify-center">
+                <PawPrint className="w-4 h-4 text-amberwarm-300" />
+              </div>
+              <div>
+                <div className="font-display text-lg font-semibold text-cream-50 leading-none">
+                  Pin Street Animal
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-amberwarm-300/85 mt-0.5">
+                  AI Triage &bull; S3 Proof
+                </div>
+              </div>
             </div>
 
-            <label className="block text-[11px] text-slate-400">
+            <label className="block text-[11px] text-cream-300/75">
               Animal Species
               <select
                 value={animalForm.species}
                 onChange={(e) => setAnimalForm({ ...animalForm, species: e.target.value })}
-                className="mt-1 w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} mt-1`}
               >
                 {ANIMAL_SPECIES.map((sp) => (
-                  <option key={sp} value={sp}>
+                  <option key={sp} value={sp} className="bg-hearth-900">
                     {sp}
                   </option>
                 ))}
@@ -497,10 +565,10 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                   key={tag}
                   type="button"
                   onClick={() => toggleAnimalNeed(tag)}
-                  className={`px-2 py-0.5 rounded-lg text-[10px] border transition ${
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition capitalize ${
                     animalForm.needs.includes(tag)
-                      ? "bg-amber-500/20 border-amber-400 text-amber-200"
-                      : "bg-slate-950 border-slate-800 text-slate-400"
+                      ? "bg-amberwarm-400/20 border-amberwarm-400/60 text-amberwarm-300"
+                      : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70"
                   }`}
                 >
                   {tag.replace("_", " ")}
@@ -511,13 +579,13 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
             <select
               onChange={(e) => applyPreset(setAnimalForm, e.target.value)}
               defaultValue=""
-              className="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-slate-300"
+              className={`${INPUT_CLASS} text-cream-200`}
             >
-              <option value="" disabled>
+              <option value="" disabled className="bg-hearth-900">
                 Quick Location Preset (optional)
               </option>
               {LOCATION_PRESETS.map((p) => (
-                <option key={p.label} value={p.label}>
+                <option key={p.label} value={p.label} className="bg-hearth-900">
                   {p.label}
                 </option>
               ))}
@@ -529,14 +597,14 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
                 step="any"
                 value={animalForm.lat}
                 onChange={(e) => setAnimalForm({ ...animalForm, lat: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
               <input
                 type="number"
                 step="any"
                 value={animalForm.lng}
                 onChange={(e) => setAnimalForm({ ...animalForm, lng: e.target.value })}
-                className="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+                className={`${INPUT_CLASS} font-mono`}
               />
             </div>
 
@@ -545,30 +613,44 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
               value={animalForm.notes}
               onChange={(e) => setAnimalForm({ ...animalForm, notes: e.target.value })}
               placeholder="Location cue & cold condition"
-              className="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white"
+              className={INPUT_CLASS}
             />
 
-            <label className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-950 border border-dashed border-amber-500/50 text-xs text-amber-200 cursor-pointer">
-              <Camera className="w-4 h-4 text-amber-400" />
-              <span>
-                {animalForm.file
-                  ? animalForm.file.name
-                  : "Upload photo proof (Required for AI)"}
-              </span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                onChange={(e) =>
-                  setAnimalForm({ ...animalForm, file: e.target.files?.[0] || null })
-                }
-              />
-            </label>
+            {animalPreview ? (
+              <div className="relative rounded-2xl overflow-hidden border border-amberwarm-400/45">
+                <img
+                  src={animalPreview}
+                  alt="Animal rescue preview"
+                  className="w-full h-24 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setAnimalForm({ ...animalForm, file: null })}
+                  className="absolute top-2 right-2 p-1 rounded-full bg-hearth-950/80 text-cream-100 hover:bg-rose-500 transition"
+                  aria-label="Remove photo"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-hearth-950/70 border border-dashed border-amberwarm-400/45 text-xs text-amberwarm-300 cursor-pointer hover:border-amberwarm-400/80 transition">
+                <Camera className="w-4 h-4 text-amberwarm-300 shrink-0" />
+                <span className="truncate">Upload photo proof (Required for AI)</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) =>
+                    setAnimalForm({ ...animalForm, file: e.target.files?.[0] || null })
+                  }
+                />
+              </label>
+            )}
           </div>
           <button
             type="submit"
             disabled={submitting === "animal"}
-            className="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition"
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 hover:opacity-95 disabled:opacity-50 text-hearth-950 text-xs font-bold shadow-hearth transition"
           >
             {submitting === "animal" ? "Uploading & Verifying..." : "Pin Street Animal + AI Triage"}
           </button>

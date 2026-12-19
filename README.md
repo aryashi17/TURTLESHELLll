@@ -20,13 +20,29 @@ TurtleShell unifies winter goods donation, multi-donor route optimization (`5 + 
 ## Quickstart & Verification
 See [AGENTS.md](AGENTS.md), [SPEC.md](SPEC.md), and [DEMO_CHECKLIST.md](DEMO_CHECKLIST.md).
 
+### One-Command Setup (Recommended After Cloning)
+```powershell
+# Windows PowerShell (creates .venv, installs backend & frontend deps, copies .env template, runs tests, builds frontend)
+.\setup.ps1
+```
+```bash
+# macOS / Linux / Git Bash
+chmod +x setup.sh && ./setup.sh
+```
+After setup finishes, paste your team's live AWS values into `frontend/.env` (never commit it) and start the app:
+```powershell
+cd frontend
+npm run dev
+```
+
+### Manual Commands
 ```powershell
 # Run all backend unit tests
 python -m unittest discover -s backend/tests -p "test_*.py" -v
 
-# Seed demo data & run atomic concurrency proof locally
+# Seed demo data & run atomic concurrency + OTP proof locally
 python scripts/seed_demo.py --local-test
-python scripts/test_concurrency.py --local-test
+python scripts/test_concurrency.py --local-test --workers 8 --verify-otp
 
 # Build frontend
 cd frontend

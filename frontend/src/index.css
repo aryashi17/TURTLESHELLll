@@ -3,7 +3,174 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  html,
+  body {
+    background-color: #0a0f14;
+    color: #f4ede2;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+}
+
+/* Warm atmospheric winter hearth backdrop */
+.winter-canvas-bg {
+  background:
+    radial-gradient(900px 520px at 12% -6%, rgba(234, 176, 99, 0.14), transparent 60%),
+    radial-gradient(820px 520px at 88% 4%, rgba(125, 211, 252, 0.11), transparent 62%),
+    radial-gradient(700px 600px at 50% 100%, rgba(16, 185, 129, 0.06), transparent 65%),
+    linear-gradient(180deg, #0b1117 0%, #0a0f14 55%, #080c11 100%);
+}
+
+/* Frosted wool glass card */
+.frost-card {
+  background: linear-gradient(155deg, rgba(22, 32, 42, 0.8) 0%, rgba(13, 20, 27, 0.88) 100%);
+  border: 1px solid rgba(244, 237, 226, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 40px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.frost-card-hover {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.frost-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(234, 176, 99, 0.32);
+  box-shadow: 0 18px 46px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(234, 176, 99, 0.12);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 30, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(205, 184, 154, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(234, 176, 99, 0.42);
+}
+
+/* Leaflet dark alpine map & frosted popups */
 .leaflet-container {
-  background: #0f172a;
-  font-family: inherit;
+  background: #0c141b;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(14, 22, 30, 0.96);
+  color: #f4ede2;
+  border: 1px solid rgba(244, 237, 226, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.leaflet-popup-tip {
+  background: rgba(14, 22, 30, 0.96);
+  border: 1px solid rgba(244, 237, 226, 0.12);
+}
+
+.leaflet-popup-close-button {
+  color: #cdb89a !important;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(15, 23, 30, 0.9) !important;
+  color: #f4ede2 !important;
+  border-color: rgba(244, 237, 226, 0.12) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: rgba(26, 40, 52, 0.95) !important;
+  color: #eab063 !important;
+}
+
+/* Custom glowing teardrop markers */
+.ts-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(252, 250, 246, 0.92);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.ts-pin:hover {
+  transform: rotate(-45deg) scale(1.16);
+}
+
+.ts-pin-inner {
+  transform: rotate(45deg);
+  font-size: 11px;
+  font-weight: 800;
+  color: #0a0f14;
+  line-height: 1;
+}
+
+.ts-pin-need {
+  background: linear-gradient(135deg, #bae6fd, #38bdf8);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ts-pin-donation {
+  background: linear-gradient(135deg, #a7f3d0, #10b981);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ts-pin-animal {
+  background: linear-gradient(135deg, #fde68a, #eab063);
+  box-shadow: 0 0 0 4px rgba(234, 176, 99, 0.24), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ts-pin-urgent {
+  animation: pinPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pinPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(234, 176, 99, 0.26), 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 11px rgba(234, 176, 99, 0.04), 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Snow canvas overlay */
+.snow-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Subtle frost grain line */
+.hairline-gold {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(234, 176, 99, 0.45) 50%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-pin-urgent,
+  .animate-fade-up,
+  .animate-slide-in-right,
+  .animate-pulse-warm,
+  .animate-toast-in,
+  .animate-stamp-in {
+    animation: none !important;
+  }
 }

@@ -35,8 +35,11 @@ def sanitize_decimals(value: Any) -> Any:
 
 def json_response(status_code: int, body: dict[str, Any] | list[Any]) -> dict[str, Any]:
     """Return an HTTP API Gateway v2 JSON response with CORS headers."""
+    origin = _cors_origin()
     headers = dict(CORS_HEADERS)
-    headers["Access-Control-Allow-Origin"] = _cors_origin()
+    headers["Access-Control-Allow-Origin"] = origin
+    if origin != "*":
+        headers["Vary"] = "Origin"
     return {
         "statusCode": status_code,
         "headers": headers,

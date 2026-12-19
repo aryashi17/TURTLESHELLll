@@ -408,6 +408,7 @@ Resources:
               Action:
                 - dynamodb:TransactWriteItems
                 - dynamodb:GetItem
+                - dynamodb:PutItem
                 - dynamodb:Query
                 - dynamodb:Scan
                 - dynamodb:UpdateItem

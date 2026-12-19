@@ -35,7 +35,9 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
 
     otp = str(body.get("otp", "")).strip()
     if not otp:
-        return error_response(400, "4-digit handover otp is required.")
+        return error_response(400, "4-digit handover otp is required.", code="INVALID_OTP_FORMAT")
+    if len(otp) != 4 or not otp.isdigit():
+        return error_response(400, "Handover OTP must be exactly 4 digits.", code="INVALID_OTP_FORMAT")
 
     relay = get_item(f"RELAY#{relay_id}", "META")
     if not relay:
@@ -52,6 +54,9 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
     need_id = str(relay.get("needId", ""))
     total_qty = int(relay.get("totalQty", 0))
     tbl = table_name()
+    need_status: str | None = None
+    fulfilled_qty: int | None = None
+    remaining_qty: int | None = None
 
     if need_id and total_qty > 0:
         transact_items = [
@@ -60,11 +65,12 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
                     "TableName": tbl,
                     "Key": {"PK": {"S": f"RELAY#{relay_id}"}, "SK": {"S": "META"}},
                     "UpdateExpression": "SET #st = :done, confirmedAt = :ts",
-                    "ConditionExpression": "#st <> :done",
+                    "ConditionExpression": "#st <> :done AND handoverOtp = :otp",
                     "ExpressionAttributeNames": {"#st": "state"},
                     "ExpressionAttributeValues": {
                         ":done": {"S": "DONE"},
                         ":ts": {"S": confirmed_at},
+                        ":otp": {"S": otp},
                     },
                 }
             },
@@ -72,8 +78,11 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
                 "Update": {
                     "TableName": tbl,
                     "Key": {"PK": {"S": f"NEED#{need_id}"}, "SK": {"S": "META"}},
-                    "UpdateExpression": "SET fulfilledQty = fulfilledQty + :q",
-                    "ExpressionAttributeValues": {":q": {"N": str(total_qty)}},
+                    "UpdateExpression": "SET fulfilledQty = if_not_exists(fulfilledQty, :zero) + :q",
+                    "ExpressionAttributeValues": {
+                        ":q": {"N": str(total_qty)},
+                        ":zero": {"N": "0"},
+                    },
                 }
             },
         ]
@@ -84,20 +93,30 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
 
         updated_need = get_item(f"NEED#{need_id}", "META")
         if updated_need:
-            remaining = int(updated_need.get("remainingQty", 0))
+            remaining_qty = int(updated_need.get("remainingQty", 0))
+            fulfilled_qty = int(updated_need.get("fulfilledQty", 0))
             total = int(updated_need.get("totalQty", 0))
-            new_status = "FULFILLED" if remaining <= 0 else ("PARTIAL" if remaining < total else "OPEN")
-            update_item_fields(f"NEED#{need_id}", "META", {"status": new_status})
+            need_status = (
+                "FULFILLED" if remaining_qty <= 0 else ("PARTIAL" if remaining_qty < total else "OPEN")
+            )
+            update_item_fields(f"NEED#{need_id}", "META", {"status": need_status})
     else:
         update_item_fields(
             f"RELAY#{relay_id}", "META", {"state": "DONE", "confirmedAt": confirmed_at}
         )
 
-    return json_response(
-        200,
-        {
-            "relayId": relay_id,
-            "state": "DONE",
-            "confirmedAt": confirmed_at,
-        },
-    )
+    payload: dict[str, Any] = {
+        "relayId": relay_id,
+        "state": "DONE",
+        "confirmedAt": confirmed_at,
+    }
+    if need_id:
+        payload["needId"] = need_id
+    if need_status is not None:
+        payload["needStatus"] = need_status
+    if fulfilled_qty is not None:
+        payload["fulfilledQty"] = fulfilled_qty
+    if remaining_qty is not None:
+        payload["remainingQty"] = remaining_qty
+
+    return json_response(200, payload)

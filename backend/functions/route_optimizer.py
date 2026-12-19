@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import itertools
+import math
 import os
 from typing import Any
 
@@ -105,24 +107,41 @@ def build_optimal_bundle(
     candidates.sort(key=lambda x: (x["detourKm"], -x["availableQty"]))
 
     # 3. Greedy accumulation up to exact needed quantity (handles 5 + 10 + 5 = 20)
+    def _to_stop(donor: dict[str, Any], take: int) -> dict[str, Any]:
+        return {
+            "offerId": donor["offerId"],
+            "title": donor.get("title", f"{take} units"),
+            "qty": take,
+            "lat": float(donor["lat"]),
+            "lng": float(donor["lng"]),
+            "detourKm": round(float(donor["detourKm"]), 2),
+        }
+
     stops: list[dict[str, Any]] = []
     total = 0
     for donor in candidates:
         take = min(int(donor["availableQty"]), needed - total)
         if take > 0:
-            stops.append(
-                {
-                    "offerId": donor["offerId"],
-                    "title": donor.get("title", f"{take} units"),
-                    "qty": take,
-                    "lat": float(donor["lat"]),
-                    "lng": float(donor["lng"]),
-                    "detourKm": round(float(donor["detourKm"]), 2),
-                }
-            )
+            stops.append(_to_stop(donor, take))
             total += take
         if total == needed:
             break
+
+    # 3b. If greedy fell short, try a bounded exact-subset search (e.g. 5 + 10 + 5 = 20)
+    if total < needed and 1 < len(candidates) <= 15:
+        best_subset: tuple[dict[str, Any], ...] | None = None
+        best_key: tuple[int, float] | None = None
+        for r in range(2, min(len(candidates), 5) + 1):
+            for combo in itertools.combinations(candidates, r):
+                if sum(int(d["availableQty"]) for d in combo) == needed:
+                    detour_sum = round(sum(float(d["detourKm"]) for d in combo), 3)
+                    key = (len(combo), detour_sum)
+                    if best_key is None or key < best_key:
+                        best_key = key
+                        best_subset = combo
+        if best_subset is not None:
+            stops = [_to_stop(d, int(d["availableQty"])) for d in best_subset]
+            total = needed
 
     # 4. Score bundle (0-10+ scale weighted by fulfillment ratio, detour penalty, winter urgency)
     need_detour = haversine_detour(
@@ -134,6 +153,7 @@ def build_optimal_bundle(
     stop_detours = sum(s["detourKm"] for s in stops)
     total_detour = round(stop_detours + need_detour, 2)
     urgency = float(need.get("urgencyScore", 5))
+    exact_match = total == needed
     score = round(10.0 * (total / needed) - 0.5 * total_detour + 0.2 * urgency, 2)
 
     return {
@@ -145,6 +165,7 @@ def build_optimal_bundle(
         "urgencyScore": urgency,
         "stops": stops,
         "totalFulfilled": total,
+        "exactMatch": exact_match,
         "detourKm": total_detour,
         "score": score,
     }
@@ -168,9 +189,24 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
         return error_response(400, "origin and destination must be [lng, lat] pairs.")
 
     try:
+        o_lng, o_lat = float(origin[0]), float(origin[1])
+        d_lng, d_lat = float(destination[0]), float(destination[1])
+    except (TypeError, ValueError):
+        return error_response(400, "origin and destination coordinates must be valid numbers.")
+
+    if (
+        not all(math.isfinite(v) for v in (o_lng, o_lat, d_lng, d_lat))
+        or not (-180.0 <= o_lng <= 180.0 and -180.0 <= d_lng <= 180.0)
+        or not (-90.0 <= o_lat <= 90.0 and -90.0 <= d_lat <= 90.0)
+    ):
+        return error_response(400, "origin and destination must be valid [lng, lat] coordinates.")
+
+    try:
         max_detour_km = float(body.get("maxDetourKm", 2.0))
     except (TypeError, ValueError):
         return error_response(400, "maxDetourKm must be a number.")
+    if not math.isfinite(max_detour_km) or max_detour_km <= 0:
+        return error_response(400, "maxDetourKm must be a positive number.")
 
     category_filter = str(body.get("category", "")).strip()
 
