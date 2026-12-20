@@ -43,7 +43,12 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
     ).upper()
 
     if method == "GET":
-        relays = scan_by_prefix("RELAY#")
+        user_id = get_user_id(event)
+        relays = [
+            {k: v for k, v in r.items() if k not in ("handoverOtp", "pickupOtp", "deliveryOtp")}
+            for r in scan_by_prefix("RELAY#")
+            if r.get("volunteerId") == user_id
+        ]
         relays.sort(key=lambda x: x.get("createdAt", ""), reverse=True)
         return json_response(200, {"relays": relays})
 

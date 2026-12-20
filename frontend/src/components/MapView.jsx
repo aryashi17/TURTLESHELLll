@@ -97,13 +97,14 @@ export default function MapView({
       zoom: 13,
       zoomControl: true,
     });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
-      subdomains: "abcd",
+      subdomains: "abc",
     }).addTo(map);
     layerGroupRef.current = L.layerGroup().addTo(map);
     mapInstanceRef.current = map;
+    setTimeout(() => map.invalidateSize(), 150);
 
     return () => {
       map.remove();

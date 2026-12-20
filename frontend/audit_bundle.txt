@@ -1,0 +1,4558 @@
+﻿=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\index.html ===
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>KindTurtle â€” Let's Bring Happiness to Someone's Face</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-hearth-950 text-cream-100 antialiased selection:bg-amber-400/30 selection:text-cream-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\package.json ===
+{
+  "name": "turtleshell-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "aws-amplify": "^6.10.0",
+    "leaflet": "^1.9.4",
+    "lucide-react": "^0.460.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.15"
+  }
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\postcss.config.js ===
+export default {
+  plugins: {
+    tailwindcss: {},
+    autoprefixer: {},
+  },
+};
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\tailwind.config.js ===
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ["./index.html", "./src/**/*.{js,jsx}"],
+  theme: {
+    extend: {
+      fontFamily: {
+        display: ['"Fraunces"', "Georgia", "serif"],
+        sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+      },
+      colors: {
+        hearth: {
+          950: "#0a0f14",
+          900: "#0f171e",
+          850: "#141f28",
+          800: "#1a2834",
+          700: "#243645",
+        },
+        cream: {
+          50: "#fcfaf6",
+          100: "#f4ede2",
+          200: "#e6d8c3",
+          300: "#cdb89a",
+        },
+        amberwarm: {
+          300: "#f3c78a",
+          400: "#eab063",
+          500: "#d9913b",
+          600: "#b87124",
+        },
+        pine: {
+          300: "#6ee7b7",
+          400: "#34d399",
+          500: "#10b981",
+        },
+        glacier: {
+          200: "#bae6fd",
+          300: "#7dd3fc",
+          400: "#38bdf8",
+          500: "#0ea5e9",
+        },
+      },
+      boxShadow: {
+        frost: "0 12px 40px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)",
+        hearth: "0 0 0 1px rgba(234, 176, 99, 0.28), 0 16px 40px -12px rgba(217, 145, 59, 0.22)",
+        glacier: "0 0 0 1px rgba(125, 211, 252, 0.25), 0 14px 34px -14px rgba(56, 189, 248, 0.25)",
+      },
+      animation: {
+        "fade-up": "fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "slide-in-right": "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "pulse-warm": "pulseWarm 2.6s ease-in-out infinite",
+        "toast-in": "toastIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "stamp-in": "stampIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both",
+      },
+      keyframes: {
+        fadeUp: {
+          "0%": { opacity: "0", transform: "translateY(10px)" },
+          "100%": { opacity: "1", transform: "translateY(0)" },
+        },
+        slideInRight: {
+          "0%": { opacity: "0", transform: "translateX(28px)" },
+          "100%": { opacity: "1", transform: "translateX(0)" },
+        },
+        pulseWarm: {
+          "0%, 100%": { boxShadow: "0 0 0 0 rgba(234, 176, 99, 0.45)" },
+          "50%": { boxShadow: "0 0 0 6px rgba(234, 176, 99, 0)" },
+        },
+        toastIn: {
+          "0%": { opacity: "0", transform: "translateY(14px) scale(0.97)" },
+          "100%": { opacity: "1", transform: "translateY(0) scale(1)" },
+        },
+        stampIn: {
+          "0%": { opacity: "0", transform: "scale(1.18) rotate(-4deg)" },
+          "100%": { opacity: "1", transform: "scale(1) rotate(-1deg)" },
+        },
+      },
+    },
+  },
+  plugins: [],
+};
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\vite.config.js ===
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+
+export default defineConfig({
+  plugins: [react()],
+});
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\api.js ===
+import { Amplify } from "aws-amplify";
+import {
+  confirmSignUp,
+  fetchAuthSession,
+  getCurrentUser,
+  signIn,
+  signOut,
+  signUp,
+} from "aws-amplify/auth";
+
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/+$/, "");
+const USER_POOL_ID = import.meta.env.VITE_COGNITO_USER_POOL_ID || "";
+const CLIENT_ID = import.meta.env.VITE_COGNITO_CLIENT_ID || "";
+
+export const isCognitoConfigured = Boolean(USER_POOL_ID && CLIENT_ID);
+export const isApiConfigured = Boolean(API_BASE_URL);
+
+if (isCognitoConfigured) {
+  Amplify.configure({
+    Auth: {
+      Cognito: {
+        userPoolId: USER_POOL_ID,
+        userPoolClientId: CLIENT_ID,
+      },
+    },
+  });
+}
+
+export async function getJwtIdToken() {
+  if (!isCognitoConfigured) return null;
+  try {
+    const session = await fetchAuthSession();
+    return session?.tokens?.idToken?.toString() || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getSignedInMember() {
+  if (!isCognitoConfigured) return null;
+  try {
+    const user = await getCurrentUser();
+    return {
+      userId: user.userId,
+      username: user.username,
+      email: user.signInDetails?.loginId || user.username,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function signInMember(email, password) {
+  return signIn({ username: email, password });
+}
+
+export async function signUpMember({ email, password, name, entityType }) {
+  return signUp({
+    username: email,
+    password,
+    options: {
+      userAttributes: {
+        email,
+        name: name || email.split("@")[0],
+        "custom:entityType": entityType || "individual",
+        "custom:notifyTier": "ROUTE",
+      },
+    },
+  });
+}
+
+export async function confirmMemberSignUp(email, code) {
+  return confirmSignUp({ username: email, confirmationCode: code });
+}
+
+export async function signOutMember() {
+  if (!isCognitoConfigured) return;
+  return signOut();
+}
+
+export async function apiFetch(path, options = {}) {
+  if (!API_BASE_URL) {
+    throw new Error(
+      "VITE_API_BASE_URL is not configured. Add your deployed HTTP API URL in frontend/.env."
+    );
+  }
+  const token = await getJwtIdToken();
+  const headers = {
+    "Content-Type": "application/json",
+    ...(options.headers || {}),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers,
+  });
+
+  const text = await response.text();
+  let data = {};
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { raw: text };
+  }
+
+  if (!response.ok) {
+    const err = new Error(data.error || `Request failed (${response.status})`);
+    err.status = response.status;
+    err.code = data.code;
+    throw err;
+  }
+  return data;
+}
+
+export async function uploadFileToPresignedUrl(uploadUrl, file) {
+  const res = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type || "image/jpeg" },
+    body: file,
+  });
+  if (!res.ok) {
+    throw new Error(`Direct S3 upload failed (${res.status})`);
+  }
+}
+
+/**
+ * One-shot location read ONLY when user explicitly taps "Use Current Location Once".
+ * Never registers background geolocation watchers (watchPosition is strictly forbidden).
+ */
+export function getCurrentLocationOnce() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) {
+      reject(new Error("Geolocation is unavailable in this browser."));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (err) => reject(new Error(err.message || "Could not read current location.")),
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  });
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\App.jsx ===
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Flame,
+  Search,
+  Bell,
+  Snowflake,
+  Home,
+  Map as MapIcon,
+  PawPrint,
+  Truck,
+  BarChart3,
+  PackagePlus,
+  HeartHandshake,
+  LogIn,
+  LogOut,
+  Shield,
+  ShieldCheck,
+  Menu,
+  X,
+} from "lucide-react";
+import {
+  apiFetch,
+  getSignedInMember,
+  isApiConfigured,
+  signOutMember,
+} from "./api";
+import SnowAmbience from "./components/SnowAmbience";
+import HomeFeed from "./components/HomeFeed";
+import MapView from "./components/MapView";
+import ActionHub from "./components/ActionHub";
+import MyRelays from "./components/MyRelays";
+import ImpactDashboard from "./components/ImpactDashboard";
+import PostNeedWizard from "./components/PostNeedWizard";
+import DonationWizard from "./components/DonationWizard";
+import HeadingOutDrawer from "./components/HeadingOutDrawer";
+import AuthModal from "./components/AuthModal";
+import AdminVerification from "./components/AdminVerification";
+
+const PRIVACY_TIERS = ["NONE", "ROUTE", "ALL"];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState("feed");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [notifyTier, setNotifyTier] = useState("ROUTE");
+
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+
+  const [needs, setNeeds] = useState([]);
+  const [donations, setDonations] = useState([]);
+  const [animals, setAnimals] = useState([]);
+  const [relays, setRelays] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const [linkedNeed, setLinkedNeed] = useState(null);
+  const [headingOutOpen, setHeadingOutOpen] = useState(false);
+  const [selectedNeedForRelay, setSelectedNeedForRelay] = useState(null);
+
+  const refreshUser = useCallback(async () => {
+    const member = await getSignedInMember();
+    setUser(member);
+    if (member && isApiConfigured) {
+      try {
+        const prof = await apiFetch("/profile");
+        setProfile(prof);
+        if (prof?.notifyTier) setNotifyTier(prof.notifyTier);
+      } catch {
+        // Profile fetch is optional on initial load
+      }
+    } else {
+      setProfile(null);
+    }
+  }, []);
+
+  const loadData = useCallback(async () => {
+    if (!isApiConfigured) {
+      setError("VITE_API_BASE_URL is not configured in frontend/.env.");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const [needsRes, donationsRes, animalsRes] = await Promise.all([
+        apiFetch("/needs").catch(() => ({ items: [] })),
+        apiFetch("/donations").catch(() => ({ items: [] })),
+        apiFetch("/animals").catch(() => ({ items: [] })),
+      ]);
+      setNeeds(needsRes.items || needsRes.needs || []);
+      setDonations(donationsRes.items || donationsRes.donations || []);
+      setAnimals(animalsRes.items || animalsRes.animals || []);
+
+      if (user) {
+        const relaysRes = await apiFetch("/relays").catch(() => ({ items: [] }));
+        setRelays(relaysRes.items || relaysRes.relays || []);
+      } else {
+        setRelays([]);
+      }
+    } catch (err) {
+      setError(err?.message || "Failed to load live data from AWS.");
+    } finally {
+      setLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  async function handlePrivacyChange(tier) {
+    setNotifyTier(tier);
+    if (!user || !isApiConfigured) return;
+    try {
+      await apiFetch("/profile", {
+        method: "PUT",
+        body: JSON.stringify({ notifyTier: tier }),
+      });
+    } catch {
+      // Keep UI responsive; profile sync will retry on next update
+    }
+  }
+
+  async function handleSignOut() {
+    await signOutMember();
+    setUser(null);
+    setRelays([]);
+  }
+
+  function requireAuthThen(fn) {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    fn();
+  }
+
+  const navItems = [
+    { id: "feed", label: "Home Feed", icon: Home },
+    { id: "map", label: "Live Map", icon: MapIcon },
+    { id: "action", label: "Pin Animal + AI", icon: PawPrint },
+    { id: "relays", label: "My Relays", icon: Truck },
+    { id: "impact", label: "Impact Dashboard", icon: BarChart3 },
+    { id: "post-need", label: "Post Need", icon: PackagePlus },
+    { id: "donate", label: "Offer Donation", icon: HeartHandshake },
+    { id: "admin", label: "Admin Verify", icon: ShieldCheck },
+  ];
+
+  return (
+    <div className="winter-canvas-bg min-h-screen text-cream-100">
+      <SnowAmbience enabled={snowEnabled} />
+
+      {/* Sticky Top Navbar */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-hearth-950/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen((s) => !s)}
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-cream-200/80 hover:border-amber-400/40 hover:text-cream-100"
+              aria-label="Toggle navigation menu"
+            >
+              {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("feed")}
+              className="flex items-center gap-2.5 text-left"
+            >
+              <img
+                src="/kindturtle-logo.jpg"
+                alt="KindTurtle logo"
+                className="h-9 w-9 rounded-xl object-cover"
+              />
+              <div>
+                <span className="font-display text-lg font-bold tracking-tight text-cream-100">
+                  KindTurtle
+                </span>
+                <span className="hidden text-[11px] text-cream-200/60 sm:block">
+                  Let&apos;s bring happiness to someone&apos;s face
+                </span>
+              </div>
+            </button>
+          </div>
+
+          <div className="relative hidden max-w-md flex-1 md:block">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cream-200/40" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search needs, blankets, street animals..."
+              className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-xs text-cream-100 placeholder:text-cream-200/40 outline-none focus:border-amber-400/40"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* 3-tier privacy toggle */}
+            <div
+              className="hidden items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 text-[11px] sm:flex"
+              title="3-tier alert privacy: NONE | ROUTE | ALL"
+            >
+              <Shield className="ml-1.5 h-3.5 w-3.5 text-amber-300" />
+              {PRIVACY_TIERS.map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => handlePrivacyChange(tier)}
+                  className={`rounded-lg px-2 py-1 font-mono font-medium transition ${
+                    notifyTier === tier
+                      ? "bg-amber-400/20 text-amber-200"
+                      : "text-cream-200/60 hover:text-cream-100"
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSnowEnabled((s) => !s)}
+              className={`rounded-xl border p-2 transition ${
+                snowEnabled
+                  ? "border-sky-400/30 bg-sky-500/10 text-sky-200"
+                  : "border-white/10 bg-white/5 text-cream-200/60"
+              }`}
+              title="Toggle snow ambience"
+              aria-label="Toggle snow ambience"
+            >
+              <Snowflake className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("relays")}
+              className="relative rounded-xl border border-white/10 bg-white/5 p-2 text-cream-200/80 hover:border-amber-400/30"
+              title="My Relays"
+              aria-label="My Relays"
+            >
+              <Bell className="h-4 w-4" />
+              {relays.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-hearth-950">
+                  {relays.length}
+                </span>
+              )}
+            </button>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-cream-100 hover:border-rose-400/40"
+              >
+                <LogOut className="h-3.5 w-3.5 text-amber-300" />
+                <span className="hidden sm:inline">{user.email}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setAuthOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Sign In
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Banner on Main Page */}
+      {activeTab === "feed" && (
+        <section className="mx-auto max-w-7xl px-4 pt-5">
+          <div className="frost-card relative overflow-hidden rounded-3xl border border-white/10">
+            <div className="grid items-center gap-6 lg:grid-cols-12">
+              <div className="space-y-4 p-6 sm:p-8 lg:col-span-7">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-cream-100 sm:text-4xl">
+                  Let&apos;s Bring Happiness to Someone&apos;s Face
+                </h1>
+                <p className="max-w-xl text-sm text-cream-200/80">
+                  We deliver your donations to the right place â€¢ Privacy-First &amp; 100% Free
+                  Volunteer Pickup &amp; Drop-Off
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      requireAuthThen(() => {
+                        setLinkedNeed(null);
+                        setActiveTab("donate");
+                      })
+                    }
+                    className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
+                  >
+                    Offer Free Donation / Book Pickup â†’
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById("main-feed");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-cream-100 transition hover:border-amber-400/40"
+                  >
+                    Explore Active Needs
+                  </button>
+                </div>
+                <p className="text-[11px] text-emerald-300/90">
+                  âœ“ Masked Donor Identity â€¢ Verified NGOs Only â€¢ Independent Recipient OTP
+                </p>
+              </div>
+              <div className="relative h-56 w-full lg:col-span-5 lg:h-72">
+                <img
+                  src="/hero-shelter.jpg"
+                  alt="Volunteer sheltering an elderly person and sleeping street dog from rain"
+                  className="h-full w-full object-cover object-center"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-hearth-950/90 via-hearth-950/20 to-transparent lg:from-hearth-950/80" />
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Collapsible Side Navigation Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside className="frost-card relative z-10 flex h-full w-64 flex-col border-r border-white/10 p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="font-display text-base font-bold text-cream-100">
+                KindTurtle Menu
+              </span>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="rounded-lg p-1 text-cream-200/70 hover:bg-white/10"
+                aria-label="Close navigation menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                      active
+                        ? "bg-amber-400/20 text-amber-200"
+                        : "text-cream-200/75 hover:bg-white/5 hover:text-cream-100"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content + Right Sidebar */}
+      <div id="main-feed" className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 lg:grid-cols-12">
+        {/* Center Main Feed */}
+        <main className="min-w-0 lg:col-span-9">
+          {activeTab === "feed" && (
+            <HomeFeed
+              needs={needs}
+              animals={animals}
+              loading={loading}
+              error={error}
+              searchQuery={searchQuery}
+              onRetry={loadData}
+              onOfferDonation={(need) =>
+                requireAuthThen(() => {
+                  setLinkedNeed(need);
+                  setActiveTab("donate");
+                })
+              }
+              onClaimRelay={(need) =>
+                requireAuthThen(() => {
+                  setSelectedNeedForRelay(need);
+                  setHeadingOutOpen(true);
+                })
+              }
+            />
+          )}
+
+          {activeTab === "map" && (
+            <div className="frost-card overflow-hidden rounded-2xl p-2">
+              <MapView
+                member={user}
+                needs={needs}
+                donations={donations}
+                animals={animals}
+                loading={loading}
+                onRefresh={loadData}
+                onOpenAuth={() => setAuthOpen(true)}
+                onClaimSuccess={() => {
+                  loadData();
+                  setActiveTab("relays");
+                }}
+                onError={(msg) => setError(msg)}
+              />
+            </div>
+          )}
+
+          {activeTab === "action" && (
+            <ActionHub
+              user={user}
+              onRequireAuth={() => setAuthOpen(true)}
+              onDataChanged={loadData}
+            />
+          )}
+
+          {activeTab === "relays" && (
+            <MyRelays
+              user={user}
+              relays={relays}
+              onRequireAuth={() => setAuthOpen(true)}
+              onRefresh={loadData}
+            />
+          )}
+
+          {activeTab === "impact" && (
+            <ImpactDashboard relays={relays} needs={needs} animals={animals} />
+          )}
+
+          {activeTab === "post-need" && (
+            <PostNeedWizard
+              user={user}
+              onRequireAuth={() => setAuthOpen(true)}
+              onSuccess={() => {
+                loadData();
+                setActiveTab("feed");
+              }}
+            />
+          )}
+
+          {activeTab === "donate" && (
+            <DonationWizard
+              user={user}
+              linkedNeed={linkedNeed}
+              onRequireAuth={() => setAuthOpen(true)}
+              onSuccess={() => {
+                setLinkedNeed(null);
+                loadData();
+                setActiveTab("feed");
+              }}
+            />
+          )}
+
+          {activeTab === "admin" && (
+            <AdminVerification
+              user={user}
+              profile={profile}
+              onRequireAuth={() => setAuthOpen(true)}
+              onProfileUpdated={refreshUser}
+            />
+          )}
+        </main>
+
+        {/* Right Sidebar */}
+        <aside className="space-y-4 lg:col-span-3">
+          <div className="frost-card rounded-2xl p-4">
+            <h2 className="font-display text-sm font-semibold text-cream-100">
+              Quick Actions
+            </h2>
+            <div className="mt-3 space-y-2">
+              <button
+                type="button"
+                onClick={() =>
+                  requireAuthThen(() => {
+                    setLinkedNeed(null);
+                    setActiveTab("donate");
+                  })
+                }
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
+              >
+                <HeartHandshake className="h-4 w-4" />
+                Offer Free Donation
+              </button>
+              <button
+                type="button"
+                onClick={() => requireAuthThen(() => setActiveTab("post-need"))}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-cream-100 transition hover:border-amber-400/40"
+              >
+                <PackagePlus className="h-4 w-4 text-amber-300" />
+                Post Need
+              </button>
+            </div>
+          </div>
+
+          <div className="frost-card rounded-2xl p-4">
+            <h2 className="font-display text-sm font-semibold text-cream-100">
+              Recent Needs
+            </h2>
+            {needs.length === 0 ? (
+              <p className="mt-2 text-xs text-cream-200/60">
+                No active needs loaded yet.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2.5">
+                {needs.slice(0, 5).map((n) => (
+                  <li
+                    key={n.needId || n.id}
+                    className="rounded-xl border border-white/5 bg-white/5 p-2.5 text-xs"
+                  >
+                    <div className="font-medium text-cream-100">
+                      {n.item || n.title}
+                    </div>
+                    <div className="mt-0.5 flex items-center justify-between text-[11px] text-cream-200/65">
+                      <span>{n.orgName || "Verified Member"}</span>
+                      <span className="font-mono text-amber-300">
+                        {n.remainingQty ?? n.quantity ?? 0} left
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </aside>
+      </div>
+
+      {headingOutOpen && (
+        <HeadingOutDrawer
+          member={user}
+          initialPrefill={
+            selectedNeedForRelay
+              ? {
+                  destLng: String(selectedNeedForRelay.lng ?? "75.8200"),
+                  destLat: String(selectedNeedForRelay.lat ?? "26.9300"),
+                  category: selectedNeedForRelay.category || "",
+                }
+              : undefined
+          }
+          onOpenAuth={() => setAuthOpen(true)}
+          onClose={() => setHeadingOutOpen(false)}
+          onRouteMatched={() => {}}
+          onError={() => {}}
+          onClaimSuccess={() => {
+            setHeadingOutOpen(false);
+            loadData();
+            setActiveTab("relays");
+          }}
+        />
+      )}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={refreshUser}
+      />
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\constants.js ===
+export const ENTITY_TYPES = [
+  { id: "individual", label: "Individual" },
+  { id: "volunteer", label: "Volunteer" },
+  { id: "community", label: "Community" },
+  { id: "orphanage", label: "Orphanage" },
+  { id: "old_age_home", label: "Old Age Home" },
+  { id: "govt_school", label: "School / Institute / College" },
+  { id: "ngo", label: "NGO / Shelter" },
+  { id: "animal_welfare", label: "Animal Welfare / Rescue Group" },
+];
+
+export const ENTITY_LABEL_MAP = Object.fromEntries(
+  ENTITY_TYPES.map((t) => [t.id, t.label])
+);
+
+export const RELIEF_CATEGORIES = [
+  { id: "winter_clothes", label: "Winter Clothes (Sweaters, Jackets, T-Shirts, Thermals)" },
+  { id: "blankets", label: "Blankets & Quilts" },
+  { id: "bedding", label: "Bedding & Shelter Mats" },
+  { id: "food", label: "Hot Meals & Dry Rations" },
+  { id: "medical", label: "Winter Medical & Pet Care" },
+];
+
+export const ITEM_PRESETS_BY_CATEGORY = {
+  winter_clothes: [
+    "Wool Sweaters",
+    "Winter Jackets",
+    "Hoodies",
+    "Thermal Sets",
+    "T-Shirts",
+    "Woolen Caps & Socks",
+    "Warm Shawls",
+  ],
+  blankets: ["Fleece Blankets", "Heavy Quilts", "Sleeping Bags"],
+  bedding: ["Foam Mattresses", "Waterproof Tarpaulins", "Sleeping Mats"],
+  food: ["Hot Meal Boxes", "Warm Milk & Porridge", "Dry Ration Kits"],
+  medical: ["First-Aid Kits", "Pet Winter Care Packs", "Instant Heat Packs"],
+};
+
+export const ANIMAL_SPECIES = [
+  "Dog",
+  "Cat",
+  "Puppy / Kitten",
+  "Cow / Calf",
+  "Goat",
+  "Bird",
+  "Other Street Animal",
+];
+
+export const CATEGORIES = RELIEF_CATEGORIES.map((c) => c.id);
+
+export const AGE_GROUPS = [
+  "All Ages",
+  "Infants & Toddlers (0-3)",
+  "Children (4-12)",
+  "Youth & Adults (13-59)",
+  "Elderly (60+)",
+  "Street Animals",
+];
+
+export const CONDITIONS = [
+  "New / Unused",
+  "Gently Used (Clean)",
+  "Warm & Intact",
+  "Sealed / Packaged",
+];
+
+export const LOCATION_PRESETS = [
+  { label: "Jaipur â€” Old Age Home / Malviya Nagar", lat: 26.929, lng: 75.819 },
+  { label: "Jaipur â€” Bapu Nagar / Ashray Orphanage", lat: 26.9245, lng: 75.8095 },
+  { label: "Jaipur â€” Govt School / Central", lat: 26.9185, lng: 75.7985 },
+  { label: "Jaipur â€” MI Road / Station", lat: 26.914, lng: 75.789 },
+  { label: "New Delhi â€” Connaught Place", lat: 28.6315, lng: 77.2167 },
+  { label: "Bengaluru â€” MG Road", lat: 12.9756, lng: 77.6066 },
+];
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\index.css ===
+@import "leaflet/dist/leaflet.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    background-color: #0a0f14;
+    color: #f4ede2;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+}
+
+/* Warm atmospheric winter hearth backdrop */
+.winter-canvas-bg {
+  background:
+    radial-gradient(900px 520px at 12% -6%, rgba(234, 176, 99, 0.14), transparent 60%),
+    radial-gradient(820px 520px at 88% 4%, rgba(125, 211, 252, 0.11), transparent 62%),
+    radial-gradient(700px 600px at 50% 100%, rgba(16, 185, 129, 0.06), transparent 65%),
+    linear-gradient(180deg, #0b1117 0%, #0a0f14 55%, #080c11 100%);
+}
+
+/* Frosted wool glass card */
+.frost-card {
+  background: linear-gradient(155deg, rgba(22, 32, 42, 0.8) 0%, rgba(13, 20, 27, 0.88) 100%);
+  border: 1px solid rgba(244, 237, 226, 0.09);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 12px 40px -18px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+
+.frost-card-hover {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.frost-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(234, 176, 99, 0.32);
+  box-shadow: 0 18px 46px -18px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(234, 176, 99, 0.12);
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 30, 0.5);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(205, 184, 154, 0.22);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(234, 176, 99, 0.42);
+}
+
+/* Leaflet dark alpine map & frosted popups */
+.leaflet-container {
+  background: #0c141b;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.leaflet-popup-content-wrapper {
+  background: rgba(14, 22, 30, 0.96);
+  color: #f4ede2;
+  border: 1px solid rgba(244, 237, 226, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+}
+
+.leaflet-popup-tip {
+  background: rgba(14, 22, 30, 0.96);
+  border: 1px solid rgba(244, 237, 226, 0.12);
+}
+
+.leaflet-popup-close-button {
+  color: #cdb89a !important;
+}
+
+.leaflet-control-zoom a {
+  background: rgba(15, 23, 30, 0.9) !important;
+  color: #f4ede2 !important;
+  border-color: rgba(244, 237, 226, 0.12) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background: rgba(26, 40, 52, 0.95) !important;
+  color: #eab063 !important;
+}
+
+/* Custom glowing teardrop markers */
+.ts-pin {
+  width: 28px;
+  height: 28px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(252, 250, 246, 0.92);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+}
+
+.ts-pin:hover {
+  transform: rotate(-45deg) scale(1.16);
+}
+
+.ts-pin-inner {
+  transform: rotate(45deg);
+  font-size: 11px;
+  font-weight: 800;
+  color: #0a0f14;
+  line-height: 1;
+}
+
+.ts-pin-need {
+  background: linear-gradient(135deg, #bae6fd, #38bdf8);
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.2), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ts-pin-donation {
+  background: linear-gradient(135deg, #a7f3d0, #10b981);
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ts-pin-animal {
+  background: linear-gradient(135deg, #fde68a, #eab063);
+  box-shadow: 0 0 0 4px rgba(234, 176, 99, 0.24), 0 8px 18px rgba(0, 0, 0, 0.5);
+}
+
+.ts-pin-urgent {
+  animation: pinPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pinPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(234, 176, 99, 0.26), 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 11px rgba(234, 176, 99, 0.04), 0 8px 18px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Snow canvas overlay */
+.snow-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+}
+
+/* Subtle frost grain line */
+.hairline-gold {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(234, 176, 99, 0.45) 50%,
+    transparent 100%
+  );
+  height: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ts-pin-urgent,
+  .animate-fade-up,
+  .animate-slide-in-right,
+  .animate-pulse-warm,
+  .animate-toast-in,
+  .animate-stamp-in {
+    animation: none !important;
+  }
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\main.jsx ===
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App.jsx";
+import "./index.css";
+
+ReactDOM.createRoot(document.getElementById("root")).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\ActionHub.jsx ===
+import React, { useEffect, useState } from "react";
+import {
+  Camera,
+  HeartHandshake,
+  LogIn,
+  PackagePlus,
+  PawPrint,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { apiFetch, uploadFileToPresignedUrl } from "../api.js";
+import {
+  ANIMAL_SPECIES,
+  ENTITY_TYPES,
+  ITEM_PRESETS_BY_CATEGORY,
+  LOCATION_PRESETS,
+  RELIEF_CATEGORIES,
+} from "../constants.js";
+
+function useFilePreview(file) {
+  const [previewUrl, setPreviewUrl] = useState(null);
+  useEffect(() => {
+    if (!file) {
+      setPreviewUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return previewUrl;
+}
+
+const INPUT_CLASS =
+  "w-full px-3 py-2 rounded-xl bg-hearth-950/90 border border-cream-100/12 focus:border-amberwarm-400/60 focus:outline-none text-xs text-cream-50 placeholder:text-cream-300/40 transition";
+
+export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
+  const [submitting, setSubmitting] = useState(null);
+
+  const [needForm, setNeedForm] = useState({
+    residentType: "orphanage",
+    title: "Orphanage: Need 15 Wool Sweaters",
+    category: "winter_clothes",
+    itemType: "Wool Sweaters",
+    totalQty: 15,
+    lat: 26.9245,
+    lng: 75.8095,
+    notes: "Children aged 6-14 need warm sweaters & winter jackets",
+  });
+
+  const [donationForm, setDonationForm] = useState({
+    title: "5 Winter Jackets & Hoodies",
+    category: "winter_clothes",
+    itemType: "Winter Jackets",
+    qty: 5,
+    lat: 26.915,
+    lng: 75.792,
+    notes: "Clean washed winter wear ready for pickup",
+    file: null,
+  });
+
+  const [animalForm, setAnimalForm] = useState({
+    species: "Dog",
+    needs: ["blanket", "food"],
+    lat: 26.9175,
+    lng: 75.795,
+    notes: "Shivering stray near gate needing warm blanket & food",
+    file: null,
+  });
+
+  const [aiStatus, setAiStatus] = useState(null);
+  const donationPreview = useFilePreview(donationForm.file);
+  const animalPreview = useFilePreview(animalForm.file);
+
+  const ensureAuth = () => {
+    if (!member) {
+      onError("Please sign in with VerifiedMember first to publish records.");
+      onOpenAuth();
+      return false;
+    }
+    return true;
+  };
+
+  const requestPresign = async (file, entityType) => {
+    return apiFetch("/uploads/presign", {
+      method: "POST",
+      body: JSON.stringify({
+        contentType: file.type || "image/jpeg",
+        entityType,
+      }),
+    });
+  };
+
+  const applyPreset = (setter, presetLabel) => {
+    const found = LOCATION_PRESETS.find((p) => p.label === presetLabel);
+    if (found) {
+      setter((prev) => ({ ...prev, lat: found.lat, lng: found.lng }));
+    }
+  };
+
+  const toggleAnimalNeed = (tag) => {
+    setAnimalForm((prev) => ({
+      ...prev,
+      needs: prev.needs.includes(tag)
+        ? prev.needs.filter((t) => t !== tag)
+        : [...prev.needs, tag],
+    }));
+  };
+
+  const handleCreateNeed = async (e) => {
+    e.preventDefault();
+    if (!ensureAuth()) return;
+    setSubmitting("need");
+    try {
+      const created = await apiFetch("/needs", {
+        method: "POST",
+        body: JSON.stringify({
+          ...needForm,
+          totalQty: Number(needForm.totalQty),
+          lat: Number(needForm.lat),
+          lng: Number(needForm.lng),
+        }),
+      });
+      onCreated(`Need ${created.needId} published (${created.remainingQty} remaining).`);
+    } catch (err) {
+      onError(err.message);
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  const handleCreateDonation = async (e) => {
+    e.preventDefault();
+    if (!ensureAuth()) return;
+    setSubmitting("donation");
+    try {
+      let photoKey = "";
+      if (donationForm.file) {
+        photoKey = await uploadPhoto(donationForm.file, "DONATION");
+      }
+      const created = await apiFetch("/donations", {
+        method: "POST",
+        body: JSON.stringify({
+          title: donationForm.title,
+          category: donationForm.category,
+          qty: Number(donationForm.qty),
+          lat: Number(donationForm.lat),
+          lng: Number(donationForm.lng),
+          notes: donationForm.notes,
+          photoKey,
+        }),
+      });
+      onCreated(
+        `Surplus offer ${created.offerId} (${created.availableQty} units) posted${
+          photoKey ? " â€” Rekognition + Bedrock verification triggered." : "."
+        }`
+      );
+    } catch (err) {
+      onError(err.message);
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  const handleCreateAnimal = async (e) => {
+    e.preventDefault();
+    if (!ensureAuth()) return;
+    if (!animalForm.file) {
+      onError("Please attach a photo proof for automated Rekognition + Bedrock verification.");
+      return;
+    }
+    setSubmitting("animal");
+    setAiStatus("Requesting S3 presigned upload URL...");
+    try {
+      const presign = await requestPresign(animalForm.file, "ANIMAL");
+      setAiStatus("Creating rescue pin in DynamoDB...");
+      const created = await apiFetch("/animals", {
+        method: "POST",
+        body: JSON.stringify({
+          species: animalForm.species,
+          needs: animalForm.needs,
+          photoKey: presign.photoKey,
+          lat: Number(animalForm.lat),
+          lng: Number(animalForm.lng),
+          notes: animalForm.notes,
+        }),
+      });
+      setAiStatus("Uploading photo to S3 for Rekognition + Bedrock triage...");
+      await uploadFileToPresignedUrl(presign.uploadUrl, animalForm.file);
+      setAiStatus(
+        `Pin ${created.pinId} created (${created.status}). AI pipeline running via S3 trigger.`
+      );
+      onCreated(`Street ${animalForm.species} pin ${created.pinId} submitted for AI triage.`);
+    } catch (err) {
+      setAiStatus(null);
+      onError(err.message);
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  const needItemPresets =
+    ITEM_PRESETS_BY_CATEGORY[needForm.category] || ITEM_PRESETS_BY_CATEGORY.winter_clothes;
+  const donationItemPresets =
+    ITEM_PRESETS_BY_CATEGORY[donationForm.category] || ITEM_PRESETS_BY_CATEGORY.winter_clothes;
+
+  return (
+    <div className="space-y-4 animate-fade-up">
+      <div className="frost-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-cream-50">Unified Action Hub</h2>
+          <p className="text-xs text-cream-300/75 mt-0.5">
+            One account, zero role lock-in: raise shelter needs, share surplus inventory, or pin
+            street animals needing warmth.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 flex-wrap">
+          {!member && (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 text-hearth-950 text-xs font-bold shadow-hearth flex items-center gap-1.5"
+            >
+              <LogIn className="w-3.5 h-3.5" /> Sign In to Publish
+            </button>
+          )}
+          {aiStatus && (
+            <span className="text-xs px-3 py-1.5 rounded-full bg-amberwarm-400/15 text-amberwarm-300 border border-amberwarm-400/30 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" /> {aiStatus}
+            </span>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {/* Card 1: Raise a Need */}
+        <form
+          onSubmit={handleCreateNeed}
+          className="frost-card rounded-3xl p-5 space-y-4 flex flex-col justify-between border-t-2 border-t-glacier-300/70"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-glacier-400/15 border border-glacier-300/30 flex items-center justify-center">
+                <HeartHandshake className="w-4 h-4 text-glacier-200" />
+              </div>
+              <div>
+                <div className="font-display text-lg font-semibold text-cream-50 leading-none">
+                  Raise a Need
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-glacier-300/80 mt-0.5">
+                  Shelter &bull; School &bull; Home
+                </div>
+              </div>
+            </div>
+
+            <label className="block text-[11px] text-cream-300/75">
+              Resident / Institution Type
+              <select
+                value={needForm.residentType}
+                onChange={(e) => setNeedForm({ ...needForm, residentType: e.target.value })}
+                className={`${INPUT_CLASS} mt-1`}
+              >
+                {ENTITY_TYPES.filter((t) => t.id !== "individual").map((t) => (
+                  <option key={t.id} value={t.id} className="bg-hearth-900">
+                    {t.label}
+                  </option>
+                ))}
+                <option value="individual" className="bg-hearth-900">
+                  Individual / Family in Need
+                </option>
+              </select>
+            </label>
+
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={needForm.category}
+                onChange={(e) => setNeedForm({ ...needForm, category: e.target.value })}
+                className={INPUT_CLASS}
+              >
+                {RELIEF_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id} className="bg-hearth-900">
+                    {c.id}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min="1"
+                required
+                value={needForm.totalQty}
+                onChange={(e) => setNeedForm({ ...needForm, totalQty: e.target.value })}
+                placeholder="Qty"
+                className={`${INPUT_CLASS} font-mono`}
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {needItemPresets.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() =>
+                    setNeedForm((prev) => ({
+                      ...prev,
+                      itemType: item,
+                      title: `${
+                        ENTITY_TYPES.find((t) => t.id === prev.residentType)?.label.split(" /")[0] ||
+                        "Shelter"
+                      }: Need ${prev.totalQty} ${item}`,
+                    }))
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition ${
+                    needForm.itemType === item
+                      ? "bg-glacier-400/20 border-glacier-300/60 text-glacier-200"
+                      : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70 hover:text-cream-100"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="text"
+              required
+              value={needForm.title}
+              onChange={(e) => setNeedForm({ ...needForm, title: e.target.value })}
+              placeholder="Title (e.g. Orphanage: Need 15 Wool Sweaters)"
+              className={INPUT_CLASS}
+            />
+
+            <select
+              onChange={(e) => applyPreset(setNeedForm, e.target.value)}
+              defaultValue=""
+              className={`${INPUT_CLASS} text-cream-200`}
+            >
+              <option value="" disabled className="bg-hearth-900">
+                Quick Location Preset (optional)
+              </option>
+              {LOCATION_PRESETS.map((p) => (
+                <option key={p.label} value={p.label} className="bg-hearth-900">
+                  {p.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                step="any"
+                value={needForm.lat}
+                onChange={(e) => setNeedForm({ ...needForm, lat: e.target.value })}
+                className={`${INPUT_CLASS} font-mono`}
+              />
+              <input
+                type="number"
+                step="any"
+                value={needForm.lng}
+                onChange={(e) => setNeedForm({ ...needForm, lng: e.target.value })}
+                className={`${INPUT_CLASS} font-mono`}
+              />
+            </div>
+
+            <textarea
+              rows={2}
+              value={needForm.notes}
+              onChange={(e) => setNeedForm({ ...needForm, notes: e.target.value })}
+              placeholder="Residents / School / Shelter details"
+              className={INPUT_CLASS}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={submitting === "need"}
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-glacier-300 to-glacier-400 hover:opacity-95 disabled:opacity-50 text-hearth-950 text-xs font-bold shadow-glacier transition"
+          >
+            {submitting === "need" ? "Publishing Need..." : "Publish Relief Need"}
+          </button>
+        </form>
+
+        {/* Card 2: Offer Surplus Goods */}
+        <form
+          onSubmit={handleCreateDonation}
+          className="frost-card rounded-3xl p-5 space-y-4 flex flex-col justify-between border-t-2 border-t-pine-400/75"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-pine-500/15 border border-pine-400/30 flex items-center justify-center">
+                <PackagePlus className="w-4 h-4 text-pine-300" />
+              </div>
+              <div>
+                <div className="font-display text-lg font-semibold text-cream-50 leading-none">
+                  Offer Surplus
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-pine-300/80 mt-0.5">
+                  Multi-Donor Pool
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <select
+                value={donationForm.category}
+                onChange={(e) => setDonationForm({ ...donationForm, category: e.target.value })}
+                className={INPUT_CLASS}
+              >
+                {RELIEF_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id} className="bg-hearth-900">
+                    {c.id}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="number"
+                min="1"
+                required
+                value={donationForm.qty}
+                onChange={(e) => setDonationForm({ ...donationForm, qty: e.target.value })}
+                placeholder="Qty"
+                className={`${INPUT_CLASS} font-mono`}
+              />
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {donationItemPresets.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() =>
+                    setDonationForm((prev) => ({
+                      ...prev,
+                      itemType: item,
+                      title: `${prev.qty} ${item}`,
+                    }))
+                  }
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition ${
+                    donationForm.itemType === item
+                      ? "bg-pine-500/20 border-pine-400/60 text-pine-300"
+                      : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70 hover:text-cream-100"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </div>
+
+            <input
+              type="text"
+              value={donationForm.title}
+              onChange={(e) => setDonationForm({ ...donationForm, title: e.target.value })}
+              placeholder="Offer summary (e.g. 10 Wool Sweaters)"
+              className={INPUT_CLASS}
+            />
+
+            <select
+              onChange={(e) => applyPreset(setDonationForm, e.target.value)}
+              defaultValue=""
+              className={`${INPUT_CLASS} text-cream-200`}
+            >
+              <option value="" disabled className="bg-hearth-900">
+                Quick Location Preset (optional)
+              </option>
+              {LOCATION_PRESETS.map((p) => (
+                <option key={p.label} value={p.label} className="bg-hearth-900">
+                  {p.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                step="any"
+                value={donationForm.lat}
+                onChange={(e) => setDonationForm({ ...donationForm, lat: e.target.value })}
+                className={`${INPUT_CLASS} font-mono`}
+              />
+              <input
+                type="number"
+                step="any"
+                value={donationForm.lng}
+                onChange={(e) => setDonationForm({ ...donationForm, lng: e.target.value })}
+                className={`${INPUT_CLASS} font-mono`}
+              />
+            </div>
+
+            {donationPreview ? (
+              <div className="relative rounded-2xl overflow-hidden border border-pine-400/35">
+                <img
+                  src={donationPreview}
+                  alt="Donation preview"
+                  className="w-full h-24 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setDonationForm({ ...donationForm, file: null })}
+                  className="absolute top-2 right-2 p-1 rounded-full bg-hearth-950/80 text-cream-100 hover:bg-rose-500 transition"
+                  aria-label="Remove photo"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-hearth-950/70 border border-dashed border-pine-400/35 text-xs text-cream-200 cursor-pointer hover:border-pine-400/70 transition">
+                <Camera className="w-4 h-4 text-pine-300 shrink-0" />
+                <span className="truncate">Optional photo (S3 &rarr; Rekognition)</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) =>
+                    setDonationForm({ ...donationForm, file: e.target.files?.[0] || null })
+                  }
+                />
+              </label>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={submitting === "donation"}
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-pine-400 to-pine-500 hover:opacity-95 disabled:opacity-50 text-hearth-950 text-xs font-bold transition"
+          >
+            {submitting === "donation" ? "Publishing Offer..." : "Offer Surplus Inventory"}
+          </button>
+        </form>
+
+        {/* Card 3: Pin a Street Animal */}
+        <form
+          onSubmit={handleCreateAnimal}
+          className="frost-card rounded-3xl p-5 space-y-4 flex flex-col justify-between border-t-2 border-t-amberwarm-400/80"
+        >
+          <div className="space-y-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-amberwarm-400/15 border border-amberwarm-400/35 flex items-center justify-center">
+                <PawPrint className="w-4 h-4 text-amberwarm-300" />
+              </div>
+              <div>
+                <div className="font-display text-lg font-semibold text-cream-50 leading-none">
+                  Pin Street Animal
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-amberwarm-300/85 mt-0.5">
+                  AI Triage &bull; S3 Proof
+                </div>
+              </div>
+            </div>
+
+            <label className="block text-[11px] text-cream-300/75">
+              Animal Species
+              <select
+                value={animalForm.species}
+                onChange={(e) => setAnimalForm({ ...animalForm, species: e.target.value })}
+                className={`${INPUT_CLASS} mt-1`}
+              >
+                {ANIMAL_SPECIES.map((sp) => (
+                  <option key={sp} value={sp} className="bg-hearth-900">
+                    {sp}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="flex flex-wrap gap-1.5">
+              {["blanket", "food", "foster", "vet_care"].map((tag) => (
+                <button
+                  key={tag}
+                  type="button"
+                  onClick={() => toggleAnimalNeed(tag)}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-medium border transition capitalize ${
+                    animalForm.needs.includes(tag)
+                      ? "bg-amberwarm-400/20 border-amberwarm-400/60 text-amberwarm-300"
+                      : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70"
+                  }`}
+                >
+                  {tag.replace("_", " ")}
+                </button>
+              ))}
+            </div>
+
+            <select
+              onChange={(e) => applyPreset(setAnimalForm, e.target.value)}
+              defaultValue=""
+              className={`${INPUT_CLASS} text-cream-200`}
+            >
+              <option value="" disabled className="bg-hearth-900">
+                Quick Location Preset (optional)
+              </option>
+              {LOCATION_PRESETS.map((p) => (
+                <option key={p.label} value={p.label} className="bg-hearth-900">
+                  {p.label}
+                </option>
+              ))}
+            </select>
+
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                step="any"
+                value={animalForm.lat}
+                onChange={(e) => setAnimalForm({ ...animalForm, lat: e.target.value })}
+                className={`${INPUT_CLASS} font-mono`}
+              />
+              <input
+                type="number"
+                step="any"
+                value={animalForm.lng}
+                onChange={(e) => setAnimalForm({ ...animalForm, lng: e.target.value })}
+                className={`${INPUT_CLASS} font-mono`}
+              />
+            </div>
+
+            <textarea
+              rows={2}
+              value={animalForm.notes}
+              onChange={(e) => setAnimalForm({ ...animalForm, notes: e.target.value })}
+              placeholder="Location cue & cold condition"
+              className={INPUT_CLASS}
+            />
+
+            {animalPreview ? (
+              <div className="relative rounded-2xl overflow-hidden border border-amberwarm-400/45">
+                <img
+                  src={animalPreview}
+                  alt="Animal rescue preview"
+                  className="w-full h-24 object-cover"
+                />
+                <button
+                  type="button"
+                  onClick={() => setAnimalForm({ ...animalForm, file: null })}
+                  className="absolute top-2 right-2 p-1 rounded-full bg-hearth-950/80 text-cream-100 hover:bg-rose-500 transition"
+                  aria-label="Remove photo"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-hearth-950/70 border border-dashed border-amberwarm-400/45 text-xs text-amberwarm-300 cursor-pointer hover:border-amberwarm-400/80 transition">
+                <Camera className="w-4 h-4 text-amberwarm-300 shrink-0" />
+                <span className="truncate">Upload photo proof (Required for AI)</span>
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) =>
+                    setAnimalForm({ ...animalForm, file: e.target.files?.[0] || null })
+                  }
+                />
+              </label>
+            )}
+          </div>
+          <button
+            type="submit"
+            disabled={submitting === "animal"}
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 hover:opacity-95 disabled:opacity-50 text-hearth-950 text-xs font-bold shadow-hearth transition"
+          >
+            {submitting === "animal" ? "Uploading & Verifying..." : "Pin Street Animal + AI Triage"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\AdminVerification.jsx ===
+import React, { useState } from "react";
+import { ShieldCheck, CheckCircle2, XCircle, Clock, AlertTriangle } from "lucide-react";
+import { apiFetch } from "../api";
+import { ENTITY_TYPES } from "../constants";
+
+export default function AdminVerification({
+  user,
+  profile,
+  onRequireAuth,
+  onProfileUpdated,
+}) {
+  const [orgName, setOrgName] = useState(profile?.orgName || user?.name || "");
+  const [entityType, setEntityType] = useState(profile?.entityType || "individual");
+  const [idReference, setIdReference] = useState(profile?.idReference || "");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  async function handleRequestVerification(e) {
+    e.preventDefault();
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
+    setError("");
+    setNotice("");
+    setBusy(true);
+    try {
+      await apiFetch("/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          orgName: orgName.trim(),
+          entityType,
+          idReference: idReference.trim(),
+          verificationStatus: "PENDING",
+          verificationRequestedAt: new Date().toISOString(),
+        }),
+      });
+      setNotice("Verification request submitted to Admin Portal.");
+      onProfileUpdated?.();
+    } catch (err) {
+      setError(err?.message || "Failed to submit verification request.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleAdminDecision(decision) {
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
+    setError("");
+    setNotice("");
+    setBusy(true);
+    try {
+      await apiFetch("/profile", {
+        method: "PUT",
+        body: JSON.stringify({
+          verificationStatus: decision,
+          verified: decision === "VERIFIED",
+          reviewedAt: new Date().toISOString(),
+        }),
+      });
+      setNotice(`Status updated to ${decision}.`);
+      onProfileUpdated?.();
+    } catch (err) {
+      setError(err?.message || "Failed to update verification status.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const status = profile?.verificationStatus || (profile?.verified ? "VERIFIED" : "UNVERIFIED");
+
+  return (
+    <div className="space-y-4">
+      <div className="frost-card rounded-2xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="font-display text-lg font-semibold text-cream-100">
+                Admin &amp; Member Verification Portal
+              </h2>
+              <p className="text-xs text-cream-200/70">
+                Donors, Volunteers, NGOs, Shelters, Schools &amp; Colleges must be verified
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
+              status === "VERIFIED"
+                ? "bg-emerald-500/20 text-emerald-300"
+                : status === "PENDING"
+                  ? "bg-amber-400/20 text-amber-200"
+                  : "bg-white/10 text-cream-200/70"
+            }`}
+          >
+            {status === "VERIFIED" ? (
+              <CheckCircle2 className="h-3.5 w-3.5" />
+            ) : (
+              <Clock className="h-3.5 w-3.5" />
+            )}
+            {status}
+          </span>
+        </div>
+
+        {error && (
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+        {notice && (
+          <div className="mt-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+            {notice}
+          </div>
+        )}
+
+        <form onSubmit={handleRequestVerification} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs text-cream-200/80">
+              Your Name / Organization Name
+            </label>
+            <input
+              type="text"
+              required
+              value={orgName}
+              onChange={(e) => setOrgName(e.target.value)}
+              placeholder="e.g. Ashray Winter Shelter"
+              className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs text-cream-200/80">Role / Category</label>
+            <select
+              value={entityType}
+              onChange={(e) => setEntityType(e.target.value)}
+              className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+            >
+              {ENTITY_TYPES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className="mb-1 block text-xs text-cream-200/80">
+              ID / Registration Reference (Govt ID, NGO Darpan, College ID, etc.)
+            </label>
+            <input
+              type="text"
+              required
+              value={idReference}
+              onChange={(e) => setIdReference(e.target.value)}
+              placeholder="Enter ID or registration number"
+              className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+            />
+          </div>
+
+          <div className="sm:col-span-2">
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded-xl bg-amber-400 py-2.5 text-sm font-semibold text-hearth-950 transition hover:bg-amber-300 disabled:opacity-50"
+            >
+              {busy ? "Submitting..." : "Submit Verification Request"}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Admin Review Queue */}
+      <div className="frost-card rounded-2xl p-5">
+        <h3 className="font-display text-base font-semibold text-cream-100">
+          Admin Verification Queue
+        </h3>
+        <p className="mt-1 text-xs text-cream-200/70">
+          Review pending member requests. Only verified members &amp; volunteers can claim or
+          fulfil relays.
+        </p>
+
+        {!user ? (
+          <p className="mt-3 text-xs text-cream-200/60">
+            Sign in to view and manage verification requests.
+          </p>
+        ) : (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs">
+            <div>
+              <div className="font-medium text-cream-100">
+                {profile?.orgName || user.email}
+              </div>
+              <div className="text-cream-200/65">
+                {profile?.entityType || "individual"} â€¢ Ref: {profile?.idReference || "Not provided"}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleAdminDecision("VERIFIED")}
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-3 py-1.5 font-semibold text-emerald-300 hover:bg-emerald-500/30 disabled:opacity-50"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Approve
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleAdminDecision("REJECTED")}
+                className="inline-flex items-center gap-1 rounded-lg bg-rose-500/20 px-3 py-1.5 font-semibold text-rose-300 hover:bg-rose-500/30 disabled:opacity-50"
+              >
+                <XCircle className="h-3.5 w-3.5" />
+                Reject
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\AuthModal.jsx ===
+import React, { useState } from "react";
+import { X, ShieldCheck, KeyRound, Mail, User, AlertTriangle } from "lucide-react";
+import {
+  confirmMemberSignUp,
+  isCognitoConfigured,
+  signInMember,
+  signUpMember,
+} from "../api";
+import { ENTITY_TYPES } from "../constants";
+
+export default function AuthModal({ open, onClose, onAuthenticated }) {
+  const [mode, setMode] = useState("signin"); // signin | signup | confirm
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [entityType, setEntityType] = useState("individual");
+  const [code, setCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  if (!open) return null;
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError("");
+    setNotice("");
+    if (!isCognitoConfigured) {
+      setError("Cognito is not configured in frontend/.env.");
+      return;
+    }
+    setBusy(true);
+    try {
+      if (mode === "signin") {
+        const res = await signInMember(email.trim(), password);
+        if (res?.nextStep?.signInStep === "CONFIRM_SIGN_UP") {
+          setNotice("Please verify your email with the 6-digit code sent to you.");
+          setMode("confirm");
+          return;
+        }
+        onAuthenticated?.();
+        onClose();
+      } else if (mode === "signup") {
+        const res = await signUpMember({
+          email: email.trim(),
+          password,
+          name: name.trim(),
+          entityType,
+        });
+        if (res?.isSignUpComplete) {
+          setNotice("Account created. You can sign in now.");
+          setMode("signin");
+        } else {
+          setNotice("Verification code sent to your email.");
+          setMode("confirm");
+        }
+      } else if (mode === "confirm") {
+        await confirmMemberSignUp(email.trim(), code.trim());
+        setNotice("Email verified! Sign in with your password.");
+        setMode("signin");
+      }
+    } catch (err) {
+      if (err?.name === "UserAlreadyAuthenticatedException") {
+        onAuthenticated?.();
+        onClose();
+        return;
+      }
+      setError(err?.message || "Authentication failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
+      <div className="frost-card relative w-full max-w-md rounded-2xl p-6 text-cream-100">
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute right-4 top-4 rounded-lg p-1.5 text-cream-200/70 hover:bg-white/10 hover:text-cream-100"
+          aria-label="Close authentication modal"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        <div className="mb-4 flex items-center gap-2.5">
+          <img
+            src="/kindturtle-logo.jpg"
+            alt="KindTurtle logo"
+            className="h-10 w-10 rounded-xl object-cover"
+          />
+          <div>
+            <h2 className="font-display text-lg font-semibold">
+              {mode === "signin"
+                ? "Sign in to KindTurtle"
+                : mode === "signup"
+                  ? "Join KindTurtle"
+                  : "Verify Your Email"}
+            </h2>
+            <p className="text-xs text-cream-200/70">
+              Amazon Cognito authentication for all relief actions
+            </p>
+          </div>
+        </div>
+
+        <div className="mb-4 flex gap-1.5 rounded-xl bg-white/5 p-1 text-xs">
+          {[
+            { id: "signin", label: "Sign In" },
+            { id: "signup", label: "Sign Up" },
+            { id: "confirm", label: "Verify Code" },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setMode(tab.id);
+                setError("");
+                setNotice("");
+              }}
+              className={`flex-1 rounded-lg py-1.5 font-medium transition ${
+                mode === tab.id
+                  ? "bg-amber-400/20 text-amber-200"
+                  : "text-cream-200/70 hover:text-cream-100"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {error && (
+          <div className="mb-3 flex items-start gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-2.5 text-xs text-rose-200">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
+        {notice && (
+          <div className="mb-3 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-2.5 text-xs text-emerald-200">
+            {notice}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-3">
+          <div>
+            <label className="mb-1 block text-xs text-cream-200/80">Email</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cream-200/40" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="member@example.org"
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 py-2 pl-9 pr-3 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+              />
+            </div>
+          </div>
+
+          {mode === "signup" && (
+            <>
+              <div>
+                <label className="mb-1 block text-xs text-cream-200/80">Full Name / Org Name</label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cream-200/40" />
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Asha Care Home"
+                    className="w-full rounded-xl border border-white/10 bg-hearth-950/70 py-2 pl-9 pr-3 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs text-cream-200/80">
+                  Your Role / Category
+                </label>
+                <select
+                  value={entityType}
+                  onChange={(e) => setEntityType(e.target.value)}
+                  className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+                >
+                  {ENTITY_TYPES.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </>
+          )}
+
+          {mode !== "confirm" ? (
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">Password</label>
+              <div className="relative">
+                <KeyRound className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cream-200/40" />
+                <input
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
+                  className="w-full rounded-xl border border-white/10 bg-hearth-950/70 py-2 pl-9 pr-3 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+                />
+              </div>
+              {mode === "signup" && (
+                <ul className="mt-2 grid grid-cols-2 gap-1 text-[11px]">
+                  {[
+                    { ok: password.length >= 8, label: "8+ characters" },
+                    { ok: /[A-Z]/.test(password), label: "Uppercase letter" },
+                    { ok: /[a-z]/.test(password), label: "Lowercase letter" },
+                    { ok: /[0-9]/.test(password), label: "Number" },
+                    { ok: /[^A-Za-z0-9]/.test(password), label: "Symbol (!@#$)" },
+                  ].map((rule) => (
+                    <li
+                      key={rule.label}
+                      className={rule.ok ? "text-emerald-300" : "text-cream-200/50"}
+                    >
+                      {rule.ok ? "âœ“" : "â—‹"} {rule.label}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          ) : (
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">
+                6-digit Email Verification Code
+              </label>
+              <input
+                type="text"
+                required
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder="123456"
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 font-mono text-sm tracking-widest text-cream-100 outline-none focus:border-amber-400/50"
+              />
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={busy}
+            className="mt-2 w-full rounded-xl bg-amber-400 py-2.5 text-sm font-semibold text-hearth-950 transition hover:bg-amber-300 disabled:opacity-50"
+          >
+            {busy
+              ? "Please wait..."
+              : mode === "signin"
+                ? "Sign In"
+                : mode === "signup"
+                  ? "Create Account"
+                  : "Confirm Verification"}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\DonationWizard.jsx ===
+import React, { useState } from "react";
+import {
+  HeartHandshake,
+  UploadCloud,
+  MapPin,
+  AlertTriangle,
+  CheckCircle2,
+  ArrowRight,
+  ArrowLeft,
+} from "lucide-react";
+import { apiFetch, getCurrentLocationOnce, uploadFileToPresignedUrl } from "../api";
+import {
+  AGE_GROUPS,
+  CATEGORIES,
+  CONDITIONS,
+  ITEM_PRESETS_BY_CATEGORY,
+  LOCATION_PRESETS,
+  RELIEF_CATEGORIES,
+} from "../constants";
+
+const SERVICE_MODES = [
+  { id: "light_pickup", label: "Light Pickup (2-Wheeler)", desc: "Free volunteer doorstep pickup" },
+  { id: "medium_heavy", label: "Medium / Heavy Pickup", desc: "Bulk blankets or cartons" },
+  { id: "collection_drive", label: "Collection Drive", desc: "Community / college group drop" },
+  { id: "self_drop", label: "Self-Drop at Verified NGO", desc: "Drop directly at NGO point" },
+];
+
+const STEPS = [
+  "1. Service Mode",
+  "2. Item & Attributes",
+  "3. Location & Photo",
+  "4. Verify & Confirm",
+];
+
+export default function DonationWizard({
+  user,
+  linkedNeed,
+  onRequireAuth,
+  onSuccess,
+}) {
+  const [step, setStep] = useState(0);
+  const [serviceMode, setServiceMode] = useState("light_pickup");
+  const [category, setCategory] = useState(linkedNeed?.category || CATEGORIES[0]);
+  const [item, setItem] = useState(
+    linkedNeed?.item || ITEM_PRESETS_BY_CATEGORY.winter_clothes?.[0] || "Wool Sweaters"
+  );
+  const [ageGroup, setAgeGroup] = useState(linkedNeed?.ageGroup || AGE_GROUPS[0]);
+  const [condition, setCondition] = useState(linkedNeed?.condition || CONDITIONS[1]);
+  const [quantity, setQuantity] = useState(5);
+  const [lat, setLat] = useState(String(LOCATION_PRESETS[0].lat));
+  const [lng, setLng] = useState(String(LOCATION_PRESETS[0].lng));
+  const [file, setFile] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+
+  async function handleUseLocationOnce() {
+    setError("");
+    try {
+      const pos = await getCurrentLocationOnce();
+      setLat(pos.lat.toFixed(5));
+      setLng(pos.lng.toFixed(5));
+    } catch (err) {
+      setError(err?.message || "Could not read location.");
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
+    setError("");
+    setSuccessMsg("");
+    setBusy(true);
+    try {
+      let mediaKey = null;
+      let uploadUrl = null;
+      if (file) {
+        const presign = await apiFetch("/uploads/presign", {
+          method: "POST",
+          body: JSON.stringify({
+            purpose: "donation",
+            contentType: file.type || "image/jpeg",
+            fileName: file.name,
+          }),
+        });
+        mediaKey = presign.key;
+        uploadUrl = presign.uploadUrl;
+      }
+
+      await apiFetch("/donations", {
+        method: "POST",
+        body: JSON.stringify({
+          needId: linkedNeed?.needId || linkedNeed?.id || undefined,
+          serviceMode,
+          category,
+          item: item.trim(),
+          ageGroup,
+          condition,
+          quantity: Number(quantity),
+          lat: Number(lat),
+          lng: Number(lng),
+          mediaKey,
+        }),
+      });
+
+      if (uploadUrl && file) {
+        await uploadFileToPresignedUrl(uploadUrl, file);
+      }
+
+      setSuccessMsg("Donation listed! Volunteers along your route can now match and pick it up.");
+      setFile(null);
+      onSuccess?.();
+    } catch (err) {
+      setError(err?.message || "Failed to submit donation.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="frost-card rounded-2xl p-5">
+      <div className="mb-4 flex items-center gap-2.5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+          <HeartHandshake className="h-5 w-5" />
+        </div>
+        <div>
+          <h2 className="font-display text-lg font-semibold text-cream-100">
+            Offer a Free Donation
+          </h2>
+          <p className="text-xs text-cream-200/70">
+            {linkedNeed
+              ? `Linked to need: ${linkedNeed.item || linkedNeed.needId}`
+              : "Guided 4-step donation & volunteer corridor matching"}
+          </p>
+        </div>
+      </div>
+
+      {/* Arrow-Progress Stepper */}
+      <div className="mb-5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+        {STEPS.map((label, idx) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setStep(idx)}
+            className={`rounded-xl px-2.5 py-2 text-left text-[11px] font-semibold transition ${
+              step === idx
+                ? "bg-amber-400 text-hearth-950"
+                : idx < step
+                  ? "bg-emerald-500/20 text-emerald-300"
+                  : "bg-white/5 text-cream-200/60"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {error && (
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+      {successMsg && (
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {step === 0 && (
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            {SERVICE_MODES.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setServiceMode(m.id)}
+                className={`rounded-xl border p-3.5 text-left transition ${
+                  serviceMode === m.id
+                    ? "border-amber-400 bg-amber-400/15 text-cream-100"
+                    : "border-white/10 bg-white/5 text-cream-200/75 hover:border-white/25"
+                }`}
+              >
+                <div className="text-sm font-semibold">{m.label}</div>
+                <div className="mt-0.5 text-xs text-cream-200/65">{m.desc}</div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {step === 1 && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+              >
+                {RELIEF_CATEGORIES.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">Item Type</label>
+              <input
+                type="text"
+                required
+                value={item}
+                onChange={(e) => setItem(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">Age / Size Group</label>
+              <select
+                value={ageGroup}
+                onChange={(e) => setAgeGroup(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+              >
+                {AGE_GROUPS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">Condition</label>
+              <select
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+              >
+                {CONDITIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-xs text-cream-200/80">Quantity Available</label>
+              <input
+                type="number"
+                min={1}
+                max={500}
+                required
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+              />
+            </div>
+          </div>
+        )}
+
+        {step === 2 && (
+          <div className="space-y-3">
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="text-xs text-cream-200/80">Pickup Location</label>
+                <button
+                  type="button"
+                  onClick={handleUseLocationOnce}
+                  className="inline-flex items-center gap-1 text-xs text-amber-300 hover:text-amber-200"
+                >
+                  <MapPin className="h-3.5 w-3.5" />
+                  Use Current Location Once
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={lat}
+                  onChange={(e) => setLat(e.target.value)}
+                  className="rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 font-mono text-xs text-cream-100 outline-none focus:border-amber-400/50"
+                />
+                <input
+                  type="number"
+                  step="any"
+                  required
+                  value={lng}
+                  onChange={(e) => setLng(e.target.value)}
+                  className="rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 font-mono text-xs text-cream-100 outline-none focus:border-amber-400/50"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs text-cream-200/80">
+                Item Photo (optional, uploaded directly to S3)
+              </label>
+              <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/20 bg-hearth-950/50 p-3 text-xs text-cream-200/80 hover:border-amber-400/40">
+                <UploadCloud className="h-4 w-4 text-amber-300" />
+                <span>{file ? file.name : "Choose image (JPG / PNG)"}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(e) => setFile(e.target.files?.[0] || null)}
+                />
+              </label>
+            </div>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-xs space-y-1.5">
+            <div className="font-semibold text-cream-100">Confirm Donation Summary</div>
+            <div>Mode: {SERVICE_MODES.find((m) => m.id === serviceMode)?.label}</div>
+            <div>
+              Item: {quantity} Ã— {item} ({ageGroup}, {condition})
+            </div>
+            <div>
+              Coordinates: {lat}, {lng}
+            </div>
+            <div>Photo: {file ? file.name : "None attached"}</div>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between pt-2">
+          <button
+            type="button"
+            disabled={step === 0}
+            onClick={() => setStep((s) => Math.max(0, s - 1))}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-semibold text-cream-200 disabled:opacity-30"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back
+          </button>
+
+          {step < STEPS.length - 1 ? (
+            <button
+              type="button"
+              onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-4 py-2 text-xs font-semibold text-hearth-950 hover:bg-amber-300"
+            >
+              Next
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={busy}
+              className="rounded-xl bg-amber-400 px-5 py-2 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300 disabled:opacity-50"
+            >
+              {busy ? "Uploading & Publishing..." : "Confirm & Submit Donation"}
+            </button>
+          )}
+        </div>
+      </form>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\HeadingOutDrawer.jsx ===
+import React, { useState } from "react";
+import {
+  AlertCircle,
+  CheckCircle2,
+  LocateFixed,
+  LogIn,
+  Navigation,
+  PackageCheck,
+  PawPrint,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { apiFetch, getCurrentLocationOnce } from "../api.js";
+import { RELIEF_CATEGORIES } from "../constants.js";
+
+const STOP_COLORS = [
+  "bg-glacier-300 text-hearth-950",
+  "bg-amberwarm-400 text-hearth-950",
+  "bg-pine-400 text-hearth-950",
+  "bg-cream-200 text-hearth-950",
+];
+
+export default function HeadingOutDrawer({
+  member,
+  initialPrefill,
+  onOpenAuth,
+  onClose,
+  onRouteMatched,
+  onClaimSuccess,
+  onError,
+}) {
+  const [originLng, setOriginLng] = useState("75.7800");
+  const [originLat, setOriginLat] = useState("26.9100");
+  const [destLng, setDestLng] = useState(initialPrefill?.destLng || "75.8200");
+  const [destLat, setDestLat] = useState(initialPrefill?.destLat || "26.9300");
+  const [maxDetourKm, setMaxDetourKm] = useState(2.0);
+  const [category, setCategory] = useState(initialPrefill?.category || "");
+  const [searching, setSearching] = useState(false);
+  const [claimingId, setClaimingId] = useState(null);
+  const [drawerError, setDrawerError] = useState(null);
+  const [result, setResult] = useState(null);
+
+  const handleUseCurrentOnce = async () => {
+    setDrawerError(null);
+    try {
+      const pos = await getCurrentLocationOnce();
+      setOriginLat(pos.lat.toFixed(4));
+      setOriginLng(pos.lng.toFixed(4));
+    } catch (err) {
+      setDrawerError(err.message);
+    }
+  };
+
+  const handleRouteMatch = async (e) => {
+    e.preventDefault();
+    setDrawerError(null);
+    setSearching(true);
+    try {
+      const data = await apiFetch("/optimizer/route-match", {
+        method: "POST",
+        body: JSON.stringify({
+          origin: [parseFloat(originLng), parseFloat(originLat)],
+          destination: [parseFloat(destLng), parseFloat(destLat)],
+          maxDetourKm: parseFloat(maxDetourKm),
+          category,
+        }),
+      });
+      setResult(data);
+      onRouteMatched?.(data);
+    } catch (err) {
+      const msg =
+        err.status === 401
+          ? "Session required for this API route. Sign in with VerifiedMember first."
+          : err.message;
+      setDrawerError(msg);
+      onError?.(msg);
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleClaimBundle = async (bundle) => {
+    setDrawerError(null);
+    if (!member) {
+      setDrawerError("Please sign in with VerifiedMember to claim and lock this bundle atomically.");
+      onOpenAuth?.();
+      return;
+    }
+    setClaimingId(bundle.needId);
+    try {
+      const claimed = await apiFetch("/relays/claim", {
+        method: "POST",
+        body: JSON.stringify({
+          needId: bundle.needId,
+          detourKm: bundle.detourKm,
+          stops: bundle.stops.map((s) => ({ offerId: s.offerId, qty: s.qty })),
+        }),
+      });
+      onClaimSuccess?.(claimed);
+    } catch (err) {
+      const msg =
+        err.status === 401
+          ? "Your login session expired or is missing. Sign in again to claim."
+          : err.message;
+      setDrawerError(msg);
+      onError?.(msg);
+    } finally {
+      setClaimingId(null);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-hearth-950/75 backdrop-blur-sm z-40 flex justify-end">
+      <div className="w-full max-w-lg bg-hearth-900/95 border-l border-cream-100/12 h-full overflow-y-auto p-6 space-y-5 shadow-2xl animate-slide-in-right">
+        <div className="flex items-start justify-between">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-amberwarm-300 mb-1">
+              Single-Shot Corridor Match
+            </div>
+            <h2 className="font-display text-2xl font-semibold text-cream-50 flex items-center gap-2">
+              <Navigation className="w-5 h-5 text-amberwarm-300" /> I&apos;m Heading Out
+            </h2>
+            <p className="text-xs text-cream-300/75 mt-1">
+              One-shot Amazon Location Service route check. Zero background tracking.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl bg-hearth-850 border border-cream-100/10 text-cream-300 hover:text-cream-50 transition"
+            aria-label="Close drawer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        {drawerError && (
+          <div className="p-3.5 rounded-2xl bg-rose-950/70 border border-rose-400/35 text-xs text-rose-100 flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <span>{drawerError}</span>
+            </div>
+            {!member && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="px-2.5 py-1 rounded-lg bg-amberwarm-400 text-hearth-950 font-bold shrink-0 flex items-center gap-1"
+              >
+                <LogIn className="w-3 h-3" /> Sign In
+              </button>
+            )}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleRouteMatch}
+          className="space-y-3.5 bg-hearth-950/85 p-4 rounded-2xl border border-cream-100/10"
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-cream-300/80">
+              Origin (lng, lat)
+            </span>
+            <button
+              type="button"
+              onClick={handleUseCurrentOnce}
+              className="text-[11px] text-amberwarm-300 hover:underline flex items-center gap-1 font-medium"
+            >
+              <LocateFixed className="w-3 h-3" /> Use Current Once
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              step="any"
+              value={originLng}
+              onChange={(e) => setOriginLng(e.target.value)}
+              placeholder="Origin Lng"
+              className="px-3 py-2 rounded-xl bg-hearth-900 border border-cream-100/10 focus:border-amberwarm-400/60 focus:outline-none text-xs font-mono text-cream-50"
+            />
+            <input
+              type="number"
+              step="any"
+              value={originLat}
+              onChange={(e) => setOriginLat(e.target.value)}
+              placeholder="Origin Lat"
+              className="px-3 py-2 rounded-xl bg-hearth-900 border border-cream-100/10 focus:border-amberwarm-400/60 focus:outline-none text-xs font-mono text-cream-50"
+            />
+          </div>
+
+          <span className="block text-[11px] font-semibold uppercase tracking-wider text-cream-300/80 pt-1">
+            Destination (lng, lat)
+          </span>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              step="any"
+              value={destLng}
+              onChange={(e) => setDestLng(e.target.value)}
+              placeholder="Dest Lng"
+              className="px-3 py-2 rounded-xl bg-hearth-900 border border-cream-100/10 focus:border-amberwarm-400/60 focus:outline-none text-xs font-mono text-cream-50"
+            />
+            <input
+              type="number"
+              step="any"
+              value={destLat}
+              onChange={(e) => setDestLat(e.target.value)}
+              placeholder="Dest Lat"
+              className="px-3 py-2 rounded-xl bg-hearth-900 border border-cream-100/10 focus:border-amberwarm-400/60 focus:outline-none text-xs font-mono text-cream-50"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <div>
+              <label className="text-[11px] text-cream-300/75 block mb-1.5">
+                Max Detour: <strong className="text-amberwarm-300 font-mono">{maxDetourKm} km</strong>
+              </label>
+              <input
+                type="range"
+                min="0.5"
+                max="5"
+                step="0.5"
+                value={maxDetourKm}
+                onChange={(e) => setMaxDetourKm(e.target.value)}
+                className="w-full accent-amberwarm-400 cursor-pointer"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] text-cream-300/75 block mb-1.5">Category</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded-xl bg-hearth-900 border border-cream-100/10 focus:border-amberwarm-400/60 focus:outline-none text-xs text-cream-50"
+              >
+                <option value="" className="bg-hearth-900">
+                  All Categories
+                </option>
+                {RELIEF_CATEGORIES.map((cat) => (
+                  <option key={cat.id} value={cat.id} className="bg-hearth-900">
+                    {cat.id}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={searching}
+            className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 hover:from-amberwarm-300 hover:to-amberwarm-400 disabled:opacity-50 text-hearth-950 text-xs font-bold shadow-hearth transition flex items-center justify-center gap-2"
+          >
+            <Sparkles className="w-4 h-4" />
+            {searching ? "Solving Multi-Donor Bundles..." : "Find Optimal Bundles Along Route"}
+          </button>
+        </form>
+
+        {result && (
+          <div className="space-y-4 animate-fade-up">
+            <div className="text-xs text-cream-200 bg-hearth-850/90 border border-cream-100/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
+              <span>
+                Route:{" "}
+                <strong className="font-mono text-cream-50">{result.route?.distanceKm} km</strong>{" "}
+                ({result.route?.durationMinutes} min)
+              </span>
+              <span className="text-glacier-200 font-mono text-[11px]">{result.route?.provider}</span>
+            </div>
+
+            <div className="space-y-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-cream-300/70">
+                Optimized Pickup Bundles ({result.bundles?.length || 0})
+              </h3>
+              {(result.bundles || []).length === 0 ? (
+                <p className="text-xs text-cream-300/70 p-4 rounded-2xl border border-dashed border-cream-100/15 text-center">
+                  No matching bundles within {maxDetourKm} km detour. Widen the detour slider or
+                  select &ldquo;All Categories&rdquo;.
+                </p>
+              ) : (
+                result.bundles.map((bundle) => {
+                  const denom = Math.max(1, Number(bundle.neededQty || bundle.totalFulfilled || 1));
+                  const isExact = bundle.exactMatch ?? bundle.totalFulfilled === bundle.neededQty;
+                  return (
+                    <div
+                      key={bundle.needId}
+                      className="p-4 rounded-2xl bg-hearth-950/90 border border-cream-100/12 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-sm font-bold text-cream-50">{bundle.title}</div>
+                          <div className="flex items-center gap-2 mt-1 flex-wrap">
+                            <span className="text-xs text-pine-300 font-mono">
+                              {bundle.stops.map((s) => s.qty).join(" + ")} = {bundle.totalFulfilled}/
+                              {bundle.neededQty}
+                            </span>
+                            {isExact && (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-pine-500/15 text-pine-300 border border-pine-400/30">
+                                <CheckCircle2 className="w-3 h-3" /> Exact Match
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                        <span className="px-2.5 py-1 rounded-xl bg-amberwarm-400/15 border border-amberwarm-400/30 text-amberwarm-300 text-xs font-mono font-bold">
+                          {bundle.score}
+                        </span>
+                      </div>
+
+                      {/* Proportional Split-Fulfillment Bar */}
+                      <div className="flex h-6 rounded-xl overflow-hidden gap-0.5 bg-hearth-900 p-0.5 border border-cream-100/[0.08]">
+                        {bundle.stops.map((stop, idx) => (
+                          <div
+                            key={`bar-${stop.offerId}`}
+                            style={{ width: `${Math.max(14, (Number(stop.qty) / denom) * 100)}%` }}
+                            className={`rounded-lg flex items-center justify-center text-[10px] font-mono font-bold transition-all ${
+                              STOP_COLORS[idx % STOP_COLORS.length]
+                            }`}
+                            title={`Stop ${idx + 1}: ${stop.qty} units from ${stop.title || stop.offerId}`}
+                          >
+                            +{stop.qty}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        {bundle.stops.map((stop, idx) => (
+                          <div
+                            key={stop.offerId}
+                            className="text-xs text-cream-200 flex items-center justify-between bg-hearth-900/90 border border-cream-100/[0.06] px-3 py-1.5 rounded-xl"
+                          >
+                            <span className="truncate pr-2">
+                              <strong className="text-amberwarm-300">Stop {idx + 1}:</strong>{" "}
+                              {stop.qty} units &bull; {stop.title || stop.offerId}
+                            </span>
+                            <span className="text-cream-300/60 font-mono text-[11px] shrink-0">
+                              +{stop.detourKm} km
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={claimingId === bundle.needId}
+                        onClick={() => handleClaimBundle(bundle)}
+                        className="w-full py-2.5 rounded-xl bg-gradient-to-r from-pine-400 to-pine-500 hover:from-pine-300 hover:to-pine-400 disabled:opacity-50 text-hearth-950 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                      >
+                        <PackageCheck className="w-4 h-4" />
+                        {claimingId === bundle.needId
+                          ? "Locking Inventory Atomically..."
+                          : member
+                          ? `Claim & Lock Bundle (+${bundle.detourKm} km)`
+                          : `Sign In to Claim Bundle (+${bundle.detourKm} km)`}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            {(result.corridorAnimals || []).length > 0 && (
+              <div className="space-y-2 pt-1">
+                <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-amberwarm-300 flex items-center gap-1.5">
+                  <PawPrint className="w-3.5 h-3.5" /> Street Animals Along Route (
+                  {result.corridorAnimals.length})
+                </h3>
+                {result.corridorAnimals.map((animal) => (
+                  <div
+                    key={animal.pinId}
+                    className="p-3 rounded-2xl bg-amberwarm-400/10 border border-amberwarm-400/25 text-xs text-cream-100"
+                  >
+                    <div className="font-semibold flex items-center justify-between">
+                      <span>{animal.species || "Dog"}</span>
+                      <span className="font-mono text-[11px] text-amberwarm-300">
+                        Urgency {animal.urgencyScore ?? "AI"}/10 &bull; +{animal.detourKm} km
+                      </span>
+                    </div>
+                    <div className="text-cream-200/80 mt-1">
+                      {animal.aiSummary || animal.notes}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\HomeFeed.jsx ===
+import React, { useMemo, useState } from "react";
+import {
+  ArrowBigUp,
+  ArrowBigDown,
+  ShieldCheck,
+  MapPin,
+  Package,
+  PawPrint,
+  HeartHandshake,
+  Navigation,
+  RefreshCw,
+  AlertTriangle,
+} from "lucide-react";
+
+export default function HomeFeed({
+  needs,
+  animals,
+  loading,
+  error,
+  searchQuery,
+  onRetry,
+  onOfferDonation,
+  onClaimRelay,
+}) {
+  const [filterType, setFilterType] = useState("all"); // all | needs | animals
+  const [votes, setVotes] = useState({});
+
+  const posts = useMemo(() => {
+    const needPosts = (needs || []).map((n) => ({
+      id: `need:${n.needId || n.id}`,
+      kind: "need",
+      title: n.item || n.title || "Winter Relief Need",
+      subtitle: n.orgName || n.createdByName || "Verified Member",
+      category: n.category || "winter_clothes",
+      ageGroup: n.ageGroup || "All Ages",
+      condition: n.condition || "Clean / Intact",
+      urgency: n.urgency || (Number(n.remainingQty) > 10 ? "HIGH" : "NORMAL"),
+      verified: Boolean(n.verified ?? true),
+      qtyText: `${n.remainingQty ?? n.quantity ?? 0} / ${n.quantity ?? n.remainingQty ?? 0} needed`,
+      lat: n.lat,
+      lng: n.lng,
+      createdAt: n.createdAt || "",
+      raw: n,
+    }));
+
+    const animalPosts = (animals || []).map((a) => ({
+      id: `animal:${a.animalId || a.id}`,
+      kind: "animal",
+      title: `${a.species || "Street Animal"} â€” ${a.condition || "Needs Winter Shelter"}`,
+      subtitle: a.reportedByName || "Community Spotter",
+      category: "animal_rescue",
+      ageGroup: "Street Animals",
+      condition: a.triageStatus || a.aiSeverity || "AI Triage",
+      urgency: a.urgency || "HIGH",
+      verified: Boolean(a.verified || a.rekognitionVerified),
+      qtyText: a.notes || "Pinned for winter rescue & warm bedding",
+      lat: a.lat,
+      lng: a.lng,
+      createdAt: a.createdAt || "",
+      raw: a,
+    }));
+
+    const combined =
+      filterType === "needs"
+        ? needPosts
+        : filterType === "animals"
+          ? animalPosts
+          : [...needPosts, ...animalPosts];
+
+    const q = (searchQuery || "").trim().toLowerCase();
+    const filtered = q
+      ? combined.filter((p) =>
+          [p.title, p.subtitle, p.category, p.ageGroup, p.condition, p.qtyText]
+            .join(" ")
+            .toLowerCase()
+            .includes(q)
+        )
+      : combined;
+
+    return filtered.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+  }, [needs, animals, filterType, searchQuery]);
+
+  function handleVote(postId, dir) {
+    setVotes((prev) => {
+      const current = prev[postId] || 0;
+      return { ...prev, [postId]: current === dir ? 0 : dir };
+    });
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="frost-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
+        <div className="flex items-center gap-1.5 text-xs">
+          {[
+            { id: "all", label: "All Posts" },
+            { id: "needs", label: `Relief Needs (${needs?.length || 0})` },
+            { id: "animals", label: `Street Animals (${animals?.length || 0})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilterType(tab.id)}
+              className={`rounded-xl px-3 py-1.5 font-medium transition ${
+                filterType === tab.id
+                  ? "bg-amber-400/20 text-amber-200"
+                  : "text-cream-200/70 hover:bg-white/5 hover:text-cream-100"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={onRetry}
+          disabled={loading}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 px-3 py-1.5 text-xs text-cream-200/80 hover:border-amber-400/40 hover:text-cream-100 disabled:opacity-50"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
+      </div>
+
+      {error && (
+        <div className="frost-card flex items-center justify-between gap-3 rounded-2xl border border-rose-400/30 bg-rose-500/10 p-4 text-sm text-rose-200">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="rounded-lg bg-rose-400/20 px-3 py-1 text-xs font-semibold hover:bg-rose-400/30"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {!loading && !error && posts.length === 0 && (
+        <div className="frost-card rounded-2xl p-8 text-center">
+          <p className="font-display text-lg text-cream-100">No live posts match this view yet</p>
+          <p className="mt-1 text-xs text-cream-200/70">
+            Post a winter relief need or pin a street animal to start a verified relay.
+          </p>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        {posts.map((post) => {
+          const voteVal = votes[post.id] || 0;
+          return (
+            <article
+              key={post.id}
+              className="frost-card frost-card-hover flex gap-3 rounded-2xl p-4"
+            >
+              {/* Reddit-style vote column */}
+              <div className="flex flex-col items-center gap-1 rounded-xl bg-white/5 px-2 py-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => handleVote(post.id, 1)}
+                  className={`rounded p-1 transition ${
+                    voteVal === 1 ? "text-amber-300" : "text-cream-200/60 hover:text-amber-200"
+                  }`}
+                  aria-label="Upvote"
+                >
+                  <ArrowBigUp className="h-5 w-5" />
+                </button>
+                <span className="font-mono text-xs font-semibold text-cream-100">
+                  {voteVal}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleVote(post.id, -1)}
+                  className={`rounded p-1 transition ${
+                    voteVal === -1 ? "text-sky-300" : "text-cream-200/60 hover:text-sky-200"
+                  }`}
+                  aria-label="Downvote"
+                >
+                  <ArrowBigDown className="h-5 w-5" />
+                </button>
+              </div>
+
+              {/* Post body */}
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-cream-200/70">
+                  <span className="inline-flex items-center gap-1 font-medium text-cream-100">
+                    {post.kind === "need" ? (
+                      <Package className="h-3.5 w-3.5 text-amber-300" />
+                    ) : (
+                      <PawPrint className="h-3.5 w-3.5 text-sky-300" />
+                    )}
+                    {post.subtitle}
+                  </span>
+
+                  {post.verified && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+                      <ShieldCheck className="h-3 w-3" />
+                      Verified
+                    </span>
+                  )}
+
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                      post.urgency === "HIGH" || post.urgency === "CRITICAL"
+                        ? "bg-rose-500/20 text-rose-200"
+                        : "bg-amber-400/15 text-amber-200"
+                    }`}
+                  >
+                    {post.urgency}
+                  </span>
+                </div>
+
+                <h3 className="font-display text-lg font-semibold text-cream-100">
+                  {post.title}
+                </h3>
+
+                <p className="text-sm text-cream-200/85">{post.qtyText}</p>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="rounded-lg bg-white/5 px-2 py-1 text-cream-200/80">
+                    {post.category}
+                  </span>
+                  <span className="rounded-lg bg-white/5 px-2 py-1 text-cream-200/80">
+                    {post.ageGroup}
+                  </span>
+                  <span className="rounded-lg bg-white/5 px-2 py-1 text-cream-200/80">
+                    {post.condition}
+                  </span>
+                  {post.lat != null && post.lng != null && (
+                    <span className="inline-flex items-center gap-1 rounded-lg bg-white/5 px-2 py-1 font-mono text-cream-200/70">
+                      <MapPin className="h-3 w-3 text-amber-300" />
+                      {Number(post.lat).toFixed(3)}, {Number(post.lng).toFixed(3)}
+                    </span>
+                  )}
+                </div>
+
+                {post.kind === "need" && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => onOfferDonation?.(post.raw)}
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
+                    >
+                      <HeartHandshake className="h-3.5 w-3.5" />
+                      Offer Donation
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onClaimRelay?.(post.raw)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-sky-400/30 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-200 transition hover:bg-sky-500/20"
+                    >
+                      <Navigation className="h-3.5 w-3.5" />
+                      Claim Relay
+                    </button>
+                  </div>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\ImpactDashboard.jsx ===
+import React, { useMemo } from "react";
+import { Award, PackageCheck, Truck, Heart } from "lucide-react";
+
+export default function ImpactDashboard({ relays, needs, animals }) {
+  const stats = useMemo(() => {
+    const completedRelays = (relays || []).filter((r) =>
+      ["DELIVERED", "DONE"].includes((r.status || "").toUpperCase())
+    );
+    const itemsDelivered = completedRelays.reduce(
+      (sum, r) => sum + Number(r.totalQty || r.quantity || 0),
+      0
+    );
+    const fulfilledNeeds = (needs || []).filter((n) =>
+      ["DELIVERED", "DONE", "FULFILLED"].includes((n.status || "").toUpperCase())
+    ).length;
+    const rescuedAnimals = (animals || []).filter((a) =>
+      ["DELIVERED", "DONE", "RESCUED"].includes((a.status || "").toUpperCase())
+    ).length;
+
+    return {
+      completedRelaysCount: completedRelays.length,
+      itemsDelivered,
+      fulfilledNeeds,
+      rescuedAnimals,
+      completedRelays,
+    };
+  }, [relays, needs, animals]);
+
+  return (
+    <div className="space-y-4">
+      <div className="frost-card rounded-2xl p-5">
+        <h2 className="font-display text-xl font-semibold text-cream-100">
+          Live Impact Dashboard
+        </h2>
+        <p className="mt-1 text-xs text-cream-200/70">
+          Computed strictly from live DELIVERED / DONE records in DynamoDB.
+        </p>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
+            <div className="flex items-center gap-2 text-xs text-cream-200/70">
+              <Truck className="h-4 w-4 text-amber-300" />
+              Completed Relays
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-cream-100">
+              {stats.completedRelaysCount}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
+            <div className="flex items-center gap-2 text-xs text-cream-200/70">
+              <PackageCheck className="h-4 w-4 text-emerald-300" />
+              Items Delivered
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-cream-100">
+              {stats.itemsDelivered}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
+            <div className="flex items-center gap-2 text-xs text-cream-200/70">
+              <Award className="h-4 w-4 text-sky-300" />
+              Fulfilled Needs
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-cream-100">
+              {stats.fulfilledNeeds}
+            </div>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
+            <div className="flex items-center gap-2 text-xs text-cream-200/70">
+              <Heart className="h-4 w-4 text-rose-300" />
+              Animals Rescued
+            </div>
+            <div className="mt-1 font-mono text-2xl font-bold text-cream-100">
+              {stats.rescuedAnimals}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {stats.completedRelays.length === 0 ? (
+        <div className="frost-card rounded-2xl p-6 text-center text-xs text-cream-200/70">
+          No completed (DELIVERED / DONE) relays recorded yet.
+        </div>
+      ) : (
+        <div className="frost-card rounded-2xl p-4">
+          <h3 className="mb-3 text-sm font-semibold text-cream-100">
+            Recent Completed Relays
+          </h3>
+          <div className="space-y-2">
+            {stats.completedRelays.slice(0, 10).map((r) => (
+              <div
+                key={r.relayId || r.id}
+                className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-2 text-xs"
+              >
+                <span className="font-mono text-cream-100">{r.relayId || r.id}</span>
+                <span className="text-emerald-300">{r.status}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\MapView.jsx ===
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import L from "leaflet";
+import {
+  Flame,
+  LocateFixed,
+  Navigation,
+  RefreshCw,
+  Search,
+  Sparkles,
+} from "lucide-react";
+import { getCurrentLocationOnce } from "../api.js";
+import { ENTITY_LABEL_MAP } from "../constants.js";
+import HeadingOutDrawer from "./HeadingOutDrawer.jsx";
+
+const CITY_PRESETS = {
+  "302001 Â· Jaipur": { lat: 26.919, lng: 75.8 },
+  "110001 Â· New Delhi": { lat: 28.6139, lng: 77.209 },
+  "560001 Â· Bengaluru": { lat: 12.9716, lng: 77.5946 },
+};
+
+function haversineKm(lat1, lng1, lat2, lng2) {
+  const toRad = (v) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+function createPinIcon(pinKind, urgencyScore) {
+  const isUrgent = Number(urgencyScore || 0) >= 8;
+  const kindClass =
+    pinKind === "NEED"
+      ? "ts-pin-need"
+      : pinKind === "DONATION"
+      ? "ts-pin-donation"
+      : "ts-pin-animal";
+  const glyph = pinKind === "NEED" ? "N" : pinKind === "DONATION" ? "S" : "P";
+  return L.divIcon({
+    className: "bg-transparent border-0",
+    html: `<div class="ts-pin ${kindClass} ${isUrgent ? "ts-pin-urgent" : ""}"><span class="ts-pin-inner">${glyph}</span></div>`,
+    iconSize: [28, 28],
+    iconAnchor: [14, 28],
+    popupAnchor: [0, -24],
+  });
+}
+
+export default function MapView({
+  member,
+  needs,
+  donations,
+  animals,
+  loading,
+  onRefresh,
+  onOpenAuth,
+  onClaimSuccess,
+  onError,
+}) {
+  const mapContainerRef = useRef(null);
+  const mapInstanceRef = useRef(null);
+  const layerGroupRef = useRef(null);
+  const markersByIdRef = useRef({});
+
+  const [discoveryMode, setDiscoveryMode] = useState("city"); // city | near | route
+  const [selectedCity, setSelectedCity] = useState("302001 Â· Jaipur");
+  const [centerCoords, setCenterCoords] = useState(CITY_PRESETS["302001 Â· Jaipur"]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerPrefill, setDrawerPrefill] = useState(null);
+  const [routeResult, setRouteResult] = useState(null);
+  const [typeFilter, setTypeFilter] = useState("ALL");
+  const [selectedPinId, setSelectedPinId] = useState(null);
+
+  const visiblePins = useMemo(() => {
+    const all = [
+      ...needs.map((n) => ({ ...n, pinKind: "NEED", id: n.needId })),
+      ...donations.map((d) => ({ ...d, pinKind: "DONATION", id: d.offerId })),
+      ...animals.map((a) => ({ ...a, pinKind: "ANIMAL", id: a.pinId })),
+    ].filter((item) => Number.isFinite(Number(item.lat)) && Number.isFinite(Number(item.lng)));
+
+    return all.filter((item) => {
+      if (typeFilter !== "ALL" && item.pinKind !== typeFilter) return false;
+      if (discoveryMode === "near") {
+        return (
+          haversineKm(centerCoords.lat, centerCoords.lng, Number(item.lat), Number(item.lng)) <=
+          5.0
+        );
+      }
+      return true;
+    });
+  }, [needs, donations, animals, typeFilter, discoveryMode, centerCoords]);
+
+  useEffect(() => {
+    if (!mapContainerRef.current || mapInstanceRef.current) return;
+    const map = L.map(mapContainerRef.current, {
+      center: [centerCoords.lat, centerCoords.lng],
+      zoom: 13,
+      zoomControl: true,
+    });
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+      maxZoom: 19,
+      subdomains: "abc",
+    }).addTo(map);
+    layerGroupRef.current = L.layerGroup().addTo(map);
+    mapInstanceRef.current = map;
+    setTimeout(() => map.invalidateSize(), 150);
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    const group = layerGroupRef.current;
+    if (!map || !group) return;
+
+    group.clearLayers();
+    markersByIdRef.current = {};
+
+    if (routeResult?.route?.geometry?.length >= 2) {
+      const latLngs = routeResult.route.geometry.map(([lng, lat]) => [lat, lng]);
+      L.polyline(latLngs, {
+        color: "#eab063",
+        weight: 8,
+        opacity: 0.16,
+      }).addTo(group);
+      const line = L.polyline(latLngs, {
+        color: "#eab063",
+        weight: 3.5,
+        dashArray: "7 6",
+        opacity: 0.95,
+      }).addTo(group);
+      map.fitBounds(line.getBounds(), { padding: [44, 44] });
+    } else {
+      map.setView([centerCoords.lat, centerCoords.lng], 13);
+    }
+
+    visiblePins.forEach((pin) => {
+      const marker = L.marker([Number(pin.lat), Number(pin.lng)], {
+        icon: createPinIcon(pin.pinKind, pin.urgencyScore),
+      });
+
+      const detail =
+        pin.pinKind === "NEED"
+          ? `<div style="min-width:190px;font-size:12px;line-height:1.45">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#7dd3fc;font-weight:700;margin-bottom:3px">Shelter Need</div>
+              <div style="font-weight:700;color:#fcfaf6;margin-bottom:4px">${pin.title || "Relief Need"}</div>
+              <div style="color:#cdb89a">${ENTITY_LABEL_MAP[pin.residentType] || pin.residentType || "Shelter"}</div>
+              <div style="margin-top:6px;color:#f4ede2">Remaining: <strong style="color:#7dd3fc">${pin.remainingQty}/${pin.totalQty}</strong> &bull; Urgency ${pin.urgencyScore || 7}/10</div>
+            </div>`
+          : pin.pinKind === "DONATION"
+          ? `<div style="min-width:190px;font-size:12px;line-height:1.45">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#6ee7b7;font-weight:700;margin-bottom:3px">Surplus Donation</div>
+              <div style="font-weight:700;color:#fcfaf6;margin-bottom:4px">${pin.title || "Surplus Offer"}</div>
+              <div style="color:#cdb89a">${pin.category}</div>
+              <div style="margin-top:6px;color:#f4ede2">Available: <strong style="color:#6ee7b7">${pin.availableQty} units</strong> &bull; AI ${pin.aiVerified ? "Verified" : "Pending"}</div>
+            </div>`
+          : `<div style="min-width:190px;font-size:12px;line-height:1.45">
+              <div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#f3c78a;font-weight:700;margin-bottom:3px">Animal Rescue</div>
+              <div style="font-weight:700;color:#fcfaf6;margin-bottom:4px">${pin.species || "Street Animal"}</div>
+              <div style="color:#e6d8c3">${pin.aiSummary || pin.notes || "Needs warmth"}</div>
+              <div style="margin-top:6px;color:#f3c78a;font-weight:600">Urgency: ${pin.urgencyScore ?? "Pending AI"}/10</div>
+            </div>`;
+
+      marker.bindPopup(detail);
+      marker.on("click", () => setSelectedPinId(pin.id));
+      marker.addTo(group);
+      markersByIdRef.current[pin.id] = marker;
+    });
+  }, [visiblePins, centerCoords, routeResult]);
+
+  const handleFocusPin = (pin) => {
+    setSelectedPinId(pin.id);
+    const map = mapInstanceRef.current;
+    const marker = markersByIdRef.current[pin.id];
+    if (map && Number.isFinite(Number(pin.lat)) && Number.isFinite(Number(pin.lng))) {
+      map.flyTo([Number(pin.lat), Number(pin.lng)], 15, { duration: 0.7 });
+      if (marker) {
+        marker.openPopup();
+      }
+    }
+  };
+
+  const handleMatchNeed = (pin) => {
+    setDrawerPrefill({
+      destLng: Number(pin.lng).toFixed(4),
+      destLat: Number(pin.lat).toFixed(4),
+      category: pin.category || "winter_clothes",
+    });
+    setDiscoveryMode("route");
+    setDrawerOpen(true);
+  };
+
+  const handleCitySelect = (label) => {
+    setSelectedCity(label);
+    setDiscoveryMode("city");
+    setRouteResult(null);
+    setCenterCoords(CITY_PRESETS[label]);
+  };
+
+  const handleNearMeOnce = async () => {
+    try {
+      const pos = await getCurrentLocationOnce();
+      setDiscoveryMode("near");
+      setRouteResult(null);
+      setCenterCoords(pos);
+    } catch (err) {
+      onError(err.message);
+    }
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-up">
+      {/* Controls Bar */}
+      <div className="frost-card rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 bg-hearth-950/90 border border-cream-100/12 rounded-xl px-3 py-2">
+            <Search className="w-3.5 h-3.5 text-amberwarm-300/80" />
+            <select
+              value={selectedCity}
+              onChange={(e) => handleCitySelect(e.target.value)}
+              className="bg-transparent text-xs font-medium text-cream-100 focus:outline-none cursor-pointer"
+            >
+              {Object.keys(CITY_PRESETS).map((city) => (
+                <option key={city} value={city} className="bg-hearth-900">
+                  {city}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleNearMeOnce}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition ${
+              discoveryMode === "near"
+                ? "bg-glacier-400/15 border-glacier-300/45 text-glacier-200"
+                : "bg-hearth-950/90 border-cream-100/12 text-cream-200/85 hover:border-cream-100/25"
+            }`}
+          >
+            <LocateFixed className="w-3.5 h-3.5" /> Near Me (5 km)
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setDrawerPrefill(null);
+              setDiscoveryMode("route");
+              setDrawerOpen(true);
+            }}
+            className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-amberwarm-400 via-amberwarm-500 to-pine-400 text-hearth-950 shadow-hearth hover:opacity-95 active:scale-[0.99] transition"
+          >
+            <Navigation className="w-3.5 h-3.5" /> I&apos;m Heading Out
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: "ALL", label: "All", dot: "bg-cream-200" },
+            { id: "NEED", label: "Needs", dot: "bg-glacier-300" },
+            { id: "DONATION", label: "Surplus", dot: "bg-pine-400" },
+            { id: "ANIMAL", label: "Animals", dot: "bg-amberwarm-400" },
+          ].map((f) => (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => setTypeFilter(f.id)}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border transition ${
+                typeFilter === f.id
+                  ? "bg-hearth-800 border-amberwarm-400/40 text-cream-50"
+                  : "bg-hearth-950/70 border-cream-100/10 text-cream-300/70 hover:text-cream-100"
+              }`}
+            >
+              <span className={`w-2 h-2 rounded-full ${f.dot}`} />
+              {f.label}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="p-2 rounded-xl bg-hearth-950/85 border border-cream-100/12 text-cream-300/80 hover:text-amberwarm-300 hover:border-amberwarm-400/35 transition"
+            title="Refresh live DynamoDB pins"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          </button>
+        </div>
+      </div>
+
+      {/* Map + Live Feed Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Map Column */}
+        <div className="lg:col-span-8 frost-card rounded-3xl overflow-hidden flex flex-col">
+          <div ref={mapContainerRef} className="w-full h-[500px] z-10" />
+          <div className="px-4 py-3 bg-hearth-950/90 border-t border-cream-100/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] text-cream-300/75">
+            <div className="flex items-center gap-3">
+              <span>
+                Mode:{" "}
+                <strong className="text-amberwarm-300 tracking-wide">
+                  {discoveryMode.toUpperCase()}
+                </strong>
+              </span>
+              <span className="text-cream-300/30">&bull;</span>
+              <span>
+                <strong className="text-cream-50">{visiblePins.length}</strong> live pins
+              </span>
+              {routeResult?.route?.distanceKm != null && (
+                <>
+                  <span className="text-cream-300/30">&bull;</span>
+                  <span className="text-pine-300 font-medium">
+                    Corridor {routeResult.route.distanceKm} km ({routeResult.route.durationMinutes} min)
+                  </span>
+                </>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-glacier-300" /> N = Need
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-pine-400" /> S = Surplus
+              </span>
+              <span className="flex items-center gap-1">
+                <span className="w-2 h-2 rounded-full bg-amberwarm-400" /> P = Animal
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Live Relief Cards Feed */}
+        <div className="lg:col-span-4 frost-card rounded-3xl p-4 flex flex-col max-h-[545px]">
+          <div className="flex items-center justify-between pb-3 mb-3 border-b border-cream-100/[0.08]">
+            <div>
+              <h2 className="font-display text-lg font-semibold text-cream-50 leading-none">
+                Live Relief Ledger
+              </h2>
+              <p className="text-[11px] text-cream-300/65 mt-1">
+                Tap a card to fly to its location
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-hearth-950 border border-cream-100/12 text-[11px] font-mono text-amberwarm-300">
+              {visiblePins.length}
+            </span>
+          </div>
+
+          <div className="space-y-2.5 overflow-y-auto pr-1 flex-1">
+            {visiblePins.length === 0 ? (
+              <div className="text-xs text-cream-300/70 py-12 px-4 text-center border border-dashed border-cream-100/15 rounded-2xl">
+                No relief pins loaded yet. Publish one in <strong>Action Hub</strong> or seed demo
+                records with <code className="font-mono text-amberwarm-300">scripts/seed_demo.py</code>.
+              </div>
+            ) : (
+              visiblePins.map((pin) => {
+                const isSelected = selectedPinId === pin.id;
+                const total = Math.max(1, Number(pin.totalQty || 0));
+                const remaining = Math.max(0, Number(pin.remainingQty || 0));
+                const pctFilled = Math.min(100, Math.round(((total - remaining) / total) * 100));
+                const isUrgent = Number(pin.urgencyScore || 0) >= 8;
+
+                return (
+                  <div
+                    key={pin.id}
+                    onClick={() => handleFocusPin(pin)}
+                    className={`p-3.5 rounded-2xl bg-hearth-950/80 border cursor-pointer frost-card-hover space-y-2 ${
+                      isSelected
+                        ? "border-amberwarm-400/60 shadow-hearth"
+                        : "border-cream-100/[0.08]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                            pin.pinKind === "NEED"
+                              ? "bg-glacier-400/12 text-glacier-200 border-glacier-300/30"
+                              : pin.pinKind === "DONATION"
+                              ? "bg-pine-500/12 text-pine-300 border-pine-400/30"
+                              : "bg-amberwarm-400/12 text-amberwarm-300 border-amberwarm-400/30"
+                          }`}
+                        >
+                          {pin.pinKind}
+                        </span>
+                        {pin.residentType && (
+                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-hearth-850 text-cream-300/80 border border-cream-100/[0.06]">
+                            {ENTITY_LABEL_MAP[pin.residentType] || pin.residentType}
+                          </span>
+                        )}
+                      </div>
+                      {pin.urgencyScore != null && (
+                        <span
+                          className={`text-[10px] font-semibold flex items-center gap-1 px-2 py-0.5 rounded-full ${
+                            isUrgent
+                              ? "bg-rose-500/15 text-rose-200 border border-rose-400/30"
+                              : "text-cream-300/75"
+                          }`}
+                        >
+                          <Flame className="w-3 h-3" /> {pin.urgencyScore}/10
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="text-sm font-semibold text-cream-50 leading-snug">
+                      {pin.title ||
+                        (pin.pinKind === "ANIMAL"
+                          ? `${pin.species || "Street Animal"} Rescue`
+                          : `${pin.availableQty} ${pin.category}`)}
+                    </div>
+
+                    {pin.pinKind === "NEED" && (
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-cream-300/75">
+                          <span>
+                            Remaining:{" "}
+                            <strong className="text-glacier-200 font-mono">
+                              {pin.remainingQty}/{pin.totalQty}
+                            </strong>
+                          </span>
+                          <span className="font-mono text-[10px] uppercase text-cream-300/60">
+                            {pin.status}
+                          </span>
+                        </div>
+                        <div className="h-1.5 rounded-full bg-hearth-850 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-gradient-to-r from-glacier-300 to-pine-400 transition-all duration-500"
+                            style={{ width: `${pctFilled}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {pin.pinKind === "DONATION" && (
+                      <div className="text-xs text-cream-300/75 flex items-center justify-between">
+                        <span>
+                          Available:{" "}
+                          <strong className="text-pine-300 font-mono">{pin.availableQty}</strong>{" "}
+                          &bull; {pin.category}
+                        </span>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-pine-500/12 text-pine-300 flex items-center gap-1">
+                          <Sparkles className="w-2.5 h-2.5" />
+                          {pin.aiVerified ? "AI Verified" : "Pending"}
+                        </span>
+                      </div>
+                    )}
+
+                    {pin.pinKind === "ANIMAL" && (
+                      <p className="text-xs text-cream-200/80 leading-relaxed line-clamp-2">
+                        {pin.aiSummary || pin.notes || "Awaiting Rekognition + Bedrock triage"}
+                      </p>
+                    )}
+
+                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-cream-100/[0.06]">
+                      <span className="text-[10px] text-cream-300/50 font-mono">
+                        #{pin.geohash || "â€”"}
+                      </span>
+                      {pin.pinKind === "NEED" && Number(pin.remainingQty) > 0 && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMatchNeed(pin);
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-amberwarm-400/15 hover:bg-amberwarm-400 hover:text-hearth-950 border border-amberwarm-400/35 text-amberwarm-300 text-[11px] font-bold transition"
+                        >
+                          Match Route
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+      </div>
+
+      {drawerOpen && (
+        <HeadingOutDrawer
+          member={member}
+          initialPrefill={drawerPrefill}
+          onOpenAuth={onOpenAuth}
+          onClose={() => setDrawerOpen(false)}
+          onRouteMatched={(res) => setRouteResult(res)}
+          onClaimSuccess={(claimed) => {
+            setDrawerOpen(false);
+            onClaimSuccess(claimed);
+          }}
+          onError={onError}
+        />
+      )}
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\MyRelays.jsx ===
+import React, { useRef, useState } from "react";
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  KeyRound,
+  LogIn,
+  MapPin,
+  PackageCheck,
+  RefreshCw,
+} from "lucide-react";
+import { apiFetch } from "../api.js";
+
+function OtpPinPad({ value, onChange, disabled }) {
+  const inputRefs = useRef([]);
+  const digits = [0, 1, 2, 3].map((i) => value[i] || "");
+
+  const updateAt = (idx, char) => {
+    const clean = char.replace(/\D/g, "");
+    const next = [...digits];
+    if (!clean) {
+      next[idx] = "";
+      onChange(next.join(""));
+      return;
+    }
+    next[idx] = clean.slice(-1);
+    onChange(next.join(""));
+    if (idx < 3) inputRefs.current[idx + 1]?.focus();
+  };
+
+  const handleKeyDown = (idx, e) => {
+    if (e.key === "Backspace" && !digits[idx] && idx > 0) {
+      inputRefs.current[idx - 1]?.focus();
+    }
+  };
+
+  const handlePaste = (e) => {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 4);
+    if (!pasted) return;
+    e.preventDefault();
+    onChange(pasted);
+    const focusIdx = Math.min(3, pasted.length);
+    inputRefs.current[focusIdx]?.focus();
+  };
+
+  return (
+    <div className="flex items-center gap-2" onPaste={handlePaste}>
+      {[0, 1, 2, 3].map((idx) => (
+        <input
+          key={idx}
+          ref={(el) => (inputRefs.current[idx] = el)}
+          type="text"
+          inputMode="numeric"
+          maxLength={1}
+          disabled={disabled}
+          value={digits[idx]}
+          onChange={(e) => updateAt(idx, e.target.value)}
+          onKeyDown={(e) => handleKeyDown(idx, e)}
+          aria-label={`OTP digit ${idx + 1}`}
+          className="w-11 h-11 rounded-xl bg-hearth-950 border border-cream-100/15 focus:border-amberwarm-400 focus:ring-2 focus:ring-amberwarm-400/20 focus:outline-none text-center font-mono text-base font-bold text-cream-50 transition"
+        />
+      ))}
+    </div>
+  );
+}
+
+export default function MyRelays({ member, relays, onOpenAuth, onRefresh, onConfirmed, onError }) {
+  const [otpInputs, setOtpInputs] = useState({});
+  const [confirmingId, setConfirmingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const handleCopyOtp = (relayId, otp) => {
+    navigator.clipboard?.writeText(String(otp)).catch(() => {});
+    setCopiedId(relayId);
+    window.setTimeout(() => setCopiedId(null), 1600);
+  };
+
+  const handleConfirm = async (relayId) => {
+    const otp = (otpInputs[relayId] || "").trim();
+    if (otp.length !== 4 || !/^\d{4}$/.test(otp)) {
+      onError("Enter all 4 digits of the handover OTP shown by the shelter/volunteer.");
+      return;
+    }
+    setConfirmingId(relayId);
+    try {
+      const res = await apiFetch(`/relays/${relayId}/confirm`, {
+        method: "POST",
+        body: JSON.stringify({ otp }),
+      });
+      onConfirmed(`Relay ${res.relayId} handover confirmed (${res.state}).`);
+    } catch (err) {
+      onError(err.message);
+    } finally {
+      setConfirmingId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-4 animate-fade-up">
+      <div className="frost-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-semibold text-cream-50">
+            My Relays &amp; 4-Digit OTP Handover
+          </h2>
+          <p className="text-xs text-cream-300/75 mt-0.5">
+            Atomic multi-donor pickup bundles locked via DynamoDB TransactWriteItems.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          {!member && (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 text-xs font-bold text-hearth-950 shadow-hearth"
+            >
+              <LogIn className="w-3.5 h-3.5" /> Sign In
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-hearth-950/90 border border-cream-100/12 text-xs text-cream-200 hover:border-amberwarm-400/40 hover:text-amberwarm-300 transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Refresh
+          </button>
+        </div>
+      </div>
+
+      {!member ? (
+        <div className="frost-card rounded-3xl p-12 text-center text-xs text-cream-300/75 space-y-4 border-dashed">
+          <p className="text-sm text-cream-200">
+            Sign in with your Cognito VerifiedMember account to view and confirm claimed relays.
+          </p>
+          <button
+            type="button"
+            onClick={onOpenAuth}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 text-hearth-950 font-bold shadow-hearth"
+          >
+            <LogIn className="w-4 h-4" /> Sign In Now
+          </button>
+        </div>
+      ) : relays.length === 0 ? (
+        <div className="frost-card rounded-3xl p-12 text-center text-sm text-cream-300/75 border-dashed">
+          No claimed relays yet. Open{" "}
+          <strong className="text-amberwarm-300">Live Relief Map &rarr; I&apos;m Heading Out</strong>{" "}
+          to lock your first multi-donor bundle.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {relays.map((relay) => {
+            const isDone = relay.state === "DONE";
+            return (
+              <div
+                key={relay.relayId}
+                className={`frost-card rounded-3xl p-5 space-y-4 relative overflow-hidden ${
+                  isDone ? "border-pine-400/35" : "border-amberwarm-400/25"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-display text-lg font-semibold text-cream-50">
+                      {relay.needTitle || relay.needId}
+                    </div>
+                    <div className="text-[11px] text-cream-300/65 font-mono mt-0.5">
+                      {relay.relayId} &bull; {relay.totalQty} units &bull; +{relay.detourKm || 0} km
+                    </div>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase border ${
+                      isDone
+                        ? "bg-pine-500/15 text-pine-300 border-pine-400/35 animate-stamp-in"
+                        : "bg-amberwarm-400/15 text-amberwarm-300 border-amberwarm-400/35"
+                    }`}
+                  >
+                    {isDone ? "DELIVERED" : relay.state}
+                  </span>
+                </div>
+
+                {/* Numbered Pickup Stop Timeline */}
+                <div className="space-y-2 relative pl-4 before:absolute before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-cream-100/15">
+                  {(relay.stops || []).map((stop, idx) => (
+                    <div
+                      key={`${relay.relayId}-${stop.offerId}`}
+                      className="relative flex items-center justify-between px-3 py-2 rounded-xl bg-hearth-950/85 border border-cream-100/[0.07] text-xs"
+                    >
+                      <span className="absolute -left-[15px] top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-pine-400 border-2 border-hearth-900" />
+                      <span className="flex items-center gap-2 text-cream-100 truncate pr-2">
+                        <MapPin className="w-3.5 h-3.5 text-pine-300 shrink-0" />
+                        <span className="truncate">
+                          <strong className="text-cream-300/80">#{idx + 1}</strong>{" "}
+                          {stop.title || stop.offerId}
+                        </span>
+                      </span>
+                      <span className="font-mono font-bold text-pine-300 shrink-0">
+                        {stop.qty} u
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {isDone ? (
+                  <div className="flex items-center gap-2.5 text-xs text-pine-300 bg-pine-500/10 border border-pine-400/30 rounded-2xl px-3.5 py-2.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span className="truncate">
+                      Handover verified at <span className="font-mono">{relay.confirmedAt}</span>
+                    </span>
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-3 border-t border-cream-100/[0.08]">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="text-cream-300/75 flex items-center gap-1.5">
+                        <KeyRound className="w-3.5 h-3.5 text-amberwarm-300" /> Handover Code
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyOtp(relay.relayId, relay.handoverOtp)}
+                        className="inline-flex items-center gap-1.5 font-mono font-bold tracking-[0.2em] text-amberwarm-300 bg-amberwarm-400/12 border border-amberwarm-400/30 hover:bg-amberwarm-400/20 px-2.5 py-1 rounded-lg transition"
+                        title="Click to copy OTP"
+                      >
+                        {relay.handoverOtp}
+                        {copiedId === relay.relayId ? (
+                          <Check className="w-3 h-3 text-pine-300" />
+                        ) : (
+                          <Copy className="w-3 h-3 opacity-70" />
+                        )}
+                      </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2.5">
+                      <OtpPinPad
+                        value={otpInputs[relay.relayId] || ""}
+                        disabled={confirmingId === relay.relayId}
+                        onChange={(val) =>
+                          setOtpInputs((prev) => ({ ...prev, [relay.relayId]: val }))
+                        }
+                      />
+                      <button
+                        type="button"
+                        disabled={confirmingId === relay.relayId}
+                        onClick={() => handleConfirm(relay.relayId)}
+                        className="flex-1 min-w-[140px] h-11 px-4 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 hover:from-amberwarm-300 hover:to-amberwarm-400 disabled:opacity-50 text-hearth-950 text-xs font-bold shadow-hearth transition flex items-center justify-center gap-1.5"
+                      >
+                        <PackageCheck className="w-4 h-4" />
+                        {confirmingId === relay.relayId ? "Verifying..." : "Confirm Drop-off"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\PostNeedWizard.jsx ===
+import React, { useState } from "react";
+import { PackagePlus, MapPin, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { apiFetch, getCurrentLocationOnce } from "../api";
+import {
+  AGE_GROUPS,
+  CATEGORIES,
+  CONDITIONS,
+  ITEM_PRESETS_BY_CATEGORY,
+  LOCATION_PRESETS,
+  RELIEF_CATEGORIES,
+} from "../constants";
+
+export default function PostNeedWizard({ user, onRequireAuth, onSuccess }) {
+  const [category, setCategory] = useState(CATEGORIES[0] || "winter_clothes");
+  const [item, setItem] = useState(ITEM_PRESETS_BY_CATEGORY.winter_clothes?.[0] || "Wool Sweaters");
+  const [quantity, setQuantity] = useState(10);
+  const [ageGroup, setAgeGroup] = useState(AGE_GROUPS[0]);
+  const [condition, setCondition] = useState(CONDITIONS[1]);
+  const [urgency, setUrgency] = useState("HIGH");
+  const [orgName, setOrgName] = useState(user?.name || "");
+  const [lat, setLat] = useState(String(LOCATION_PRESETS[0].lat));
+  const [lng, setLng] = useState(String(LOCATION_PRESETS[0].lng));
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
+
+  function handleCategoryChange(nextCat) {
+    setCategory(nextCat);
+    const presets = ITEM_PRESETS_BY_CATEGORY[nextCat] || [];
+    if (presets.length > 0) setItem(presets[0]);
+  }
+
+  async function handleUseLocationOnce() {
+    setError("");
+    try {
+      const pos = await getCurrentLocationOnce();
+      setLat(pos.lat.toFixed(5));
+      setLng(pos.lng.toFixed(5));
+    } catch (err) {
+      setError(err?.message || "Could not read location.");
+    }
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!user) {
+      onRequireAuth?.();
+      return;
+    }
+    setError("");
+    setSuccessMsg("");
+    setBusy(true);
+    try {
+      await apiFetch("/needs", {
+        method: "POST",
+        body: JSON.stringify({
+          category,
+          item: item.trim(),
+          quantity: Number(quantity),
+          ageGroup,
+          condition,
+          urgency,
+          orgName: orgName.trim() || user.email,
+          lat: Number(lat),
+          lng: Number(lng),
+          notes: notes.trim(),
+        }),
+      });
+      setSuccessMsg("Need posted to live DynamoDB feed.");
+      setNotes("");
+      onSuccess?.();
+    } catch (err) {
+      setError(err?.message || "Failed to post need.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="frost-card rounded-2xl p-5">
+      <div className="mb-4 flex items-center gap-2.5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
+          <PackagePlus className="h-5 w-5" />
+        </div>
+        <div>
+          <h2 className="font-display text-lg font-semibold text-cream-100">
+            Post a Winter Relief Need
+          </h2>
+          <p className="text-xs text-cream-200/70">
+            Creates a verified need in DynamoDB for donors &amp; corridor commuters
+          </p>
+        </div>
+      </div>
+
+      {error && (
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-rose-400/30 bg-rose-500/10 p-3 text-xs text-rose-200">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+      {successMsg && (
+        <div className="mb-3 flex items-center gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 p-3 text-xs text-emerald-200">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          <span>{successMsg}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <label className="mb-1 block text-xs text-cream-200/80">Category</label>
+          <select
+            value={category}
+            onChange={(e) => handleCategoryChange(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          >
+            {RELIEF_CATEGORIES.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-cream-200/80">Item</label>
+          <input
+            type="text"
+            required
+            value={item}
+            onChange={(e) => setItem(e.target.value)}
+            list="need-item-presets"
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          />
+          <datalist id="need-item-presets">
+            {(ITEM_PRESETS_BY_CATEGORY[category] || []).map((preset) => (
+              <option key={preset} value={preset} />
+            ))}
+          </datalist>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-cream-200/80">Quantity Needed</label>
+          <input
+            type="number"
+            min={1}
+            max={500}
+            required
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-cream-200/80">Age Group</label>
+          <select
+            value={ageGroup}
+            onChange={(e) => setAgeGroup(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          >
+            {AGE_GROUPS.map((g) => (
+              <option key={g} value={g}>
+                {g}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-cream-200/80">Acceptable Condition</label>
+          <select
+            value={condition}
+            onChange={(e) => setCondition(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          >
+            {CONDITIONS.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs text-cream-200/80">Urgency</label>
+          <select
+            value={urgency}
+            onChange={(e) => setUrgency(e.target.value)}
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          >
+            <option value="HIGH">HIGH (Cold Wave)</option>
+            <option value="NORMAL">NORMAL</option>
+          </select>
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="mb-1 block text-xs text-cream-200/80">
+            Recipient / Organization Name
+          </label>
+          <input
+            type="text"
+            value={orgName}
+            onChange={(e) => setOrgName(e.target.value)}
+            placeholder="e.g. Seva Old Age Home"
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <div className="mb-1 flex items-center justify-between">
+            <label className="text-xs text-cream-200/80">Location Preset or Coordinates</label>
+            <button
+              type="button"
+              onClick={handleUseLocationOnce}
+              className="inline-flex items-center gap-1 text-xs text-amber-300 hover:text-amber-200"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              Use Current Location Once
+            </button>
+          </div>
+          <select
+            onChange={(e) => {
+              const preset = LOCATION_PRESETS[Number(e.target.value)];
+              if (preset) {
+                setLat(String(preset.lat));
+                setLng(String(preset.lng));
+              }
+            }}
+            className="mb-2 w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          >
+            {LOCATION_PRESETS.map((p, idx) => (
+              <option key={p.label} value={idx}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+          <div className="grid grid-cols-2 gap-2">
+            <input
+              type="number"
+              step="any"
+              required
+              value={lat}
+              onChange={(e) => setLat(e.target.value)}
+              placeholder="Latitude"
+              className="rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 font-mono text-xs text-cream-100 outline-none focus:border-amber-400/50"
+            />
+            <input
+              type="number"
+              step="any"
+              required
+              value={lng}
+              onChange={(e) => setLng(e.target.value)}
+              placeholder="Longitude"
+              className="rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 font-mono text-xs text-cream-100 outline-none focus:border-amber-400/50"
+            />
+          </div>
+        </div>
+
+        <div className="sm:col-span-2">
+          <label className="mb-1 block text-xs text-cream-200/80">Notes (optional)</label>
+          <textarea
+            rows={2}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Drop-off hours, gate instructions, or sizing details"
+            className="w-full rounded-xl border border-white/10 bg-hearth-950/70 px-3 py-2 text-sm text-cream-100 outline-none focus:border-amber-400/50"
+          />
+        </div>
+
+        <div className="sm:col-span-2">
+          <button
+            type="submit"
+            disabled={busy}
+            className="w-full rounded-xl bg-amber-400 py-2.5 text-sm font-semibold text-hearth-950 transition hover:bg-amber-300 disabled:opacity-50"
+          >
+            {busy ? "Posting Need..." : "Publish Need"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+
+=== FILE: C:\Users\vedan_oanbrun\Downloads\TURTLESHELLll\frontend\src\components\SnowAmbience.jsx ===
+import React, { useEffect, useRef } from "react";
+
+export default function SnowAmbience({ enabled = true }) {
+  const canvasRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!enabled) {
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      return;
+    }
+
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let animId = 0;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const flakes = Array.from({ length: Math.min(48, Math.floor(width / 28)) }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      r: 0.9 + Math.random() * 2.1,
+      speedY: 0.25 + Math.random() * 0.55,
+      drift: (Math.random() - 0.5) * 0.35,
+      opacity: 0.14 + Math.random() * 0.34,
+      wobble: Math.random() * Math.PI * 2,
+    }));
+
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    window.addEventListener("resize", handleResize);
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+      for (const f of flakes) {
+        f.wobble += 0.012;
+        f.y += f.speedY;
+        f.x += f.drift + Math.sin(f.wobble) * 0.18;
+        if (f.y > height + 6) {
+          f.y = -6;
+          f.x = Math.random() * width;
+        }
+        if (f.x > width + 6) f.x = -6;
+        if (f.x < -6) f.x = width + 6;
+
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(244, 237, 226, ${f.opacity})`;
+        ctx.fill();
+      }
+      animId = window.requestAnimationFrame(render);
+    };
+    render();
+
+    return () => {
+      window.cancelAnimationFrame(animId);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, [enabled]);
+
+  if (!enabled) return null;
+  return <canvas ref={canvasRef} className="snow-overlay" aria-hidden="true" />;
+}
+
+

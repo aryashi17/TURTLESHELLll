@@ -1,641 +1,651 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import {
+  Search,
   Bell,
-  CheckCircle2,
-  Compass,
-  Eye,
-  EyeOff,
-  Flame,
+  Snowflake,
+  Home,
+  Map as MapIcon,
+  PawPrint,
+  Truck,
+  BarChart3,
+  PackagePlus,
   HeartHandshake,
   LogIn,
   LogOut,
-  MapPin,
-  PackageCheck,
-  PawPrint,
-  PlusCircle,
-  ShieldAlert,
+  Shield,
   ShieldCheck,
-  Snowflake,
-  Sparkles,
+  Menu,
   X,
+  Info,
 } from "lucide-react";
 import {
   apiFetch,
-  confirmMemberSignUp,
   getSignedInMember,
   isApiConfigured,
-  isCognitoConfigured,
-  signInMember,
   signOutMember,
-  signUpMember,
-} from "./api.js";
-import ActionHub from "./components/ActionHub.jsx";
-import MapView from "./components/MapView.jsx";
-import MyRelays from "./components/MyRelays.jsx";
-import SnowAmbience from "./components/SnowAmbience.jsx";
-import { ENTITY_LABEL_MAP, ENTITY_TYPES } from "./constants.js";
+} from "./api";
+import SnowAmbience from "./components/SnowAmbience";
+import HomeFeed from "./components/HomeFeed";
+import MapView from "./components/MapView";
+import ActionHub from "./components/ActionHub";
+import MyRelays from "./components/MyRelays";
+import ImpactDashboard from "./components/ImpactDashboard";
+import PostNeedWizard from "./components/PostNeedWizard";
+import DonationWizard from "./components/DonationWizard";
+import HeadingOutDrawer from "./components/HeadingOutDrawer";
+import AuthModal from "./components/AuthModal";
+import AdminVerification from "./components/AdminVerification";
+import WhyKindTurtle from "./components/WhyKindTurtle";
 
-const PRIVACY_TIERS = [
-  { id: "NONE", label: "Quiet", fullLabel: "Browse Only", desc: "Zero notifications" },
-  { id: "ROUTE", label: "Along Route", fullLabel: "Along My Route", desc: "Commute & vicinity only" },
-  { id: "ALL", label: "All Urgent", fullLabel: "All Urgent Alerts", desc: "Cold-wave & rescue alerts" },
-];
+const PRIVACY_TIERS = ["NONE", "ROUTE", "ALL"];
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState("map");
-  const [snowOn, setSnowOn] = useState(true);
-  const [member, setMember] = useState(null);
-  const [profile, setProfile] = useState({
-    entityType: "individual",
-    notifyTier: "ROUTE",
-    name: "VerifiedMember",
-  });
+  const [activeTab, setActiveTab] = useState("feed");
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [notifyTier, setNotifyTier] = useState("ROUTE");
+
+  const [user, setUser] = useState(null);
+  const [profile, setProfile] = useState(null);
+  const [authOpen, setAuthOpen] = useState(false);
+
   const [needs, setNeeds] = useState([]);
   const [donations, setDonations] = useState([]);
   const [animals, setAnimals] = useState([]);
   const [relays, setRelays] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [banner, setBanner] = useState(null);
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [authMode, setAuthMode] = useState("signin");
-  const [authSubmitting, setAuthSubmitting] = useState(false);
-  const [authForm, setAuthForm] = useState({
-    email: "",
-    password: "",
-    name: "",
-    entityType: "individual",
-    code: "",
-  });
+  const [error, setError] = useState("");
 
-  const openAuthModal = useCallback((mode = "signin") => {
-    setAuthMode(mode);
-    setShowAuthModal(true);
+  const [linkedNeed, setLinkedNeed] = useState(null);
+  const [headingOutOpen, setHeadingOutOpen] = useState(false);
+  const [selectedNeedForRelay, setSelectedNeedForRelay] = useState(null);
+
+  const refreshUser = useCallback(async () => {
+    const member = await getSignedInMember();
+    setUser(member);
+    if (member && isApiConfigured) {
+      try {
+        const prof = await apiFetch("/profile");
+        setProfile(prof);
+        if (prof?.notifyTier) setNotifyTier(prof.notifyTier);
+      } catch {
+        // Profile fetch is optional on initial load
+      }
+    } else {
+      setProfile(null);
+    }
   }, []);
 
-  // Auto-dismiss success toasts cleanly
-  useEffect(() => {
-    if (!banner || banner.type === "error") return;
-    const timer = window.setTimeout(() => setBanner(null), 5500);
-    return () => window.clearTimeout(timer);
-  }, [banner]);
-
-  const refreshData = useCallback(async () => {
-    if (!isApiConfigured) return;
+  const loadData = useCallback(async () => {
+    if (!isApiConfigured) {
+      setError("VITE_API_BASE_URL is not configured in frontend/.env.");
+      return;
+    }
     setLoading(true);
+    setError("");
     try {
-      const [needsRes, donRes, animRes] = await Promise.all([
-        apiFetch("/needs"),
-        apiFetch("/donations"),
-        apiFetch("/animals"),
+      const [needsRes, donationsRes, animalsRes] = await Promise.all([
+        apiFetch("/needs").catch(() => ({ items: [] })),
+        apiFetch("/donations").catch(() => ({ items: [] })),
+        apiFetch("/animals").catch(() => ({ items: [] })),
       ]);
-      setNeeds(needsRes.needs || []);
-      setDonations(donRes.donations || []);
-      setAnimals(animRes.animals || []);
+      setNeeds(needsRes.items || needsRes.needs || []);
+      setDonations(donationsRes.items || donationsRes.donations || []);
+      setAnimals(animalsRes.items || animalsRes.animals || []);
 
-      if (member) {
-        try {
-          const [relRes, profRes] = await Promise.all([
-            apiFetch("/relays"),
-            apiFetch("/profile"),
-          ]);
-          setRelays(relRes.relays || []);
-          if (profRes?.notifyTier) {
-            setProfile((prev) => ({ ...prev, ...profRes }));
-          }
-        } catch {
-          // Protected routes require valid Cognito JWT
-        }
+      if (user) {
+        const relaysRes = await apiFetch("/relays").catch(() => ({ items: [] }));
+        setRelays(relaysRes.items || relaysRes.relays || []);
+      } else {
+        setRelays([]);
       }
     } catch (err) {
-      setBanner({ type: "error", text: err.message });
+      setError(err?.message || "Failed to load live data from AWS.");
     } finally {
       setLoading(false);
     }
-  }, [member]);
+  }, [user]);
 
   useEffect(() => {
-    getSignedInMember().then((m) => setMember(m));
-  }, []);
+    refreshUser();
+  }, [refreshUser]);
 
   useEffect(() => {
-    refreshData();
-  }, [refreshData]);
+    loadData();
+  }, [loadData]);
 
-  // Live warmth ledger computed strictly from backend data
-  const ledger = useMemo(() => {
-    const unitsRemaining = needs.reduce((sum, n) => sum + Math.max(0, Number(n.remainingQty || 0)), 0);
-    const surplusReady = donations.reduce(
-      (sum, d) => sum + Math.max(0, Number(d.availableQty || 0)),
-      0
-    );
-    const activeAnimals = animals.filter((a) => a.status !== "RESCUED" && a.status !== "REJECTED").length;
-    const completedRelays = relays.filter((r) => r.state === "DONE").length;
-    const activeRelays = relays.filter((r) => r.state !== "DONE").length;
-    return { unitsRemaining, surplusReady, activeAnimals, completedRelays, activeRelays };
-  }, [needs, donations, animals, relays]);
-
-  const handleTierChange = async (newTier) => {
-    setProfile((prev) => ({ ...prev, notifyTier: newTier }));
-    if (member && isApiConfigured) {
-      try {
-        await apiFetch("/profile", {
-          method: "PUT",
-          body: JSON.stringify({ ...profile, notifyTier: newTier }),
-        });
-        setBanner({
-          type: "success",
-          text: `Privacy mode set to ${PRIVACY_TIERS.find((t) => t.id === newTier)?.fullLabel}.`,
-        });
-      } catch (err) {
-        setBanner({ type: "error", text: err.message });
-      }
-    }
-  };
-
-  const handleAuthSubmit = async (e) => {
-    e.preventDefault();
-    setAuthSubmitting(true);
+  async function handlePrivacyChange(tier) {
+    setNotifyTier(tier);
+    if (!user || !isApiConfigured) return;
     try {
-      if (authMode === "signin") {
-        await signInMember(authForm.email, authForm.password);
-        const signed = await getSignedInMember();
-        setMember(signed);
-        setShowAuthModal(false);
-        setBanner({ type: "success", text: "Signed in as Unified VerifiedMember." });
-      } else if (authMode === "signup") {
-        await signUpMember(authForm);
-        setAuthMode("confirm");
-        setBanner({
-          type: "success",
-          text: "Verification code sent to your email. Enter it below.",
-        });
-      } else if (authMode === "confirm") {
-        await confirmMemberSignUp(authForm.email, authForm.code);
-        await signInMember(authForm.email, authForm.password);
-        const signed = await getSignedInMember();
-        setMember(signed);
-        setShowAuthModal(false);
-        setBanner({ type: "success", text: "Account verified and signed in!" });
-      }
-    } catch (err) {
-      setBanner({ type: "error", text: err.message });
-    } finally {
-      setAuthSubmitting(false);
+      await apiFetch("/profile", {
+        method: "PUT",
+        body: JSON.stringify({ notifyTier: tier }),
+      });
+    } catch {
+      // Keep UI responsive; profile sync will retry on next update
     }
-  };
+  }
 
-  const handleSignOut = async () => {
+  async function handleSignOut() {
     await signOutMember();
-    setMember(null);
+    setUser(null);
     setRelays([]);
-    setBanner({ type: "success", text: "Signed out safely." });
-  };
+  }
+
+  function requireAuthThen(fn) {
+    if (!user) {
+      setAuthOpen(true);
+      return;
+    }
+    fn();
+  }
+
+  const navItems = [
+    { id: "feed", label: "Home Feed", icon: Home },
+    { id: "map", label: "Live Map", icon: MapIcon },
+    { id: "action", label: "Pin Animal + AI", icon: PawPrint },
+    { id: "relays", label: "My Relays", icon: Truck },
+    { id: "impact", label: "Impact Dashboard", icon: BarChart3 },
+    { id: "post-need", label: "Post Need", icon: PackagePlus },
+    { id: "donate", label: "Offer Donation", icon: HeartHandshake },
+    { id: "why", label: "Why KindTurtle", icon: Info },
+    { id: "admin", label: "Admin Verify", icon: ShieldCheck },
+  ];
 
   return (
-    <div className="min-h-screen winter-canvas-bg text-cream-100 flex flex-col relative overflow-x-clip">
-      <SnowAmbience enabled={snowOn} />
+    <div className="winter-canvas-bg min-h-screen text-cream-100">
+      <SnowAmbience enabled={snowEnabled} />
 
-      {/* Top Glass Header */}
-      <header className="sticky top-0 z-30 border-b border-cream-100/[0.08] bg-hearth-950/75 backdrop-blur-xl">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          {/* Brand Crest */}
-          <button
-            type="button"
-            onClick={() => setActiveTab("map")}
-            className="flex items-center gap-3.5 text-left group"
-          >
-            <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-amberwarm-400 via-amberwarm-500 to-glacier-400 p-[1px] shadow-hearth transition group-hover:scale-105">
-              <div className="h-full w-full rounded-[15px] bg-hearth-950/90 flex items-center justify-center">
-                <Flame className="w-5 h-5 text-amberwarm-300" />
-              </div>
-            </div>
-            <div>
-              <div className="flex items-center gap-2.5">
-                <span className="font-display text-2xl leading-none font-semibold tracking-tight text-cream-50">
-                  TurtleShell
-                </span>
-                <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pine-500/12 text-pine-300 border border-pine-400/25">
-                  <ShieldCheck className="w-3 h-3" /> Zero-Tracking
-                </span>
-              </div>
-              <p className="text-[11px] text-cream-300/80 tracking-wide mt-0.5">
-                Warmth routed together &bull; 5 + 10 + 5 split fulfillment
-              </p>
-            </div>
-          </button>
-
-          {/* Right Controls: Snow Toggle, 3-Tier Privacy, Auth */}
-          <div className="flex flex-wrap items-center gap-2">
+      {/* Sticky Top Navbar */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-hearth-950/85 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5">
+          <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => setSnowOn((s) => !s)}
-              title={snowOn ? "Pause winter snow ambience" : "Enable winter snow ambience"}
-              className={`h-9 w-9 rounded-xl border flex items-center justify-center transition ${
-                snowOn
-                  ? "bg-glacier-400/15 border-glacier-300/35 text-glacier-200"
-                  : "bg-hearth-900/70 border-cream-100/10 text-cream-300/60 hover:text-cream-100"
-              }`}
+              onClick={() => setSidebarOpen((s) => !s)}
+              className="rounded-xl border border-white/10 bg-white/5 p-2 text-cream-200/80 hover:border-amber-400/40 hover:text-cream-100"
+              aria-label="Toggle navigation menu"
             >
-              <Snowflake className={`w-4 h-4 ${snowOn ? "animate-spin" : ""}`} style={snowOn ? { animationDuration: "18s" } : undefined} />
+              {sidebarOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
 
-            <div className="flex items-center gap-0.5 bg-hearth-900/85 border border-cream-100/10 rounded-xl p-1">
-              <Bell className="w-3.5 h-3.5 text-amberwarm-300/80 ml-2 mr-1 hidden sm:block" />
+            <button
+              type="button"
+              onClick={() => setActiveTab("feed")}
+              className="flex items-center gap-2.5 text-left"
+            >
+              <img
+                src="/kindturtle-logo.jpg"
+                alt="KindTurtle logo"
+                className="h-9 w-9 rounded-xl object-cover"
+              />
+              <div>
+                <span className="font-display text-lg font-bold tracking-tight text-cream-100">
+                  KindTurtle
+                </span>
+                <span className="hidden text-[11px] text-cream-200/60 sm:block">
+                  Let&apos;s bring happiness to someone&apos;s face
+                </span>
+              </div>
+            </button>
+          </div>
+
+          <div className="relative hidden max-w-md flex-1 md:block">
+            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cream-200/40" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search needs, blankets, street animals..."
+              className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-xs text-cream-100 placeholder:text-cream-200/40 outline-none focus:border-amber-400/40"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            {/* 3-tier privacy toggle */}
+            <div
+              className="hidden items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 text-[11px] sm:flex"
+              title="3-tier alert privacy: NONE | ROUTE | ALL"
+            >
+              <Shield className="ml-1.5 h-3.5 w-3.5 text-amber-300" />
               {PRIVACY_TIERS.map((tier) => (
                 <button
-                  key={tier.id}
+                  key={tier}
                   type="button"
-                  onClick={() => handleTierChange(tier.id)}
-                  title={`${tier.fullLabel} — ${tier.desc}`}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition ${
-                    profile.notifyTier === tier.id
-                      ? "bg-amberwarm-400 text-hearth-950 shadow-sm"
-                      : "text-cream-300/75 hover:text-cream-50"
+                  onClick={() => handlePrivacyChange(tier)}
+                  className={`rounded-lg px-2 py-1 font-mono font-medium transition ${
+                    notifyTier === tier
+                      ? "bg-amber-400/20 text-amber-200"
+                      : "text-cream-200/60 hover:text-cream-100"
                   }`}
                 >
-                  {tier.label}
+                  {tier}
                 </button>
               ))}
             </div>
 
-            {member ? (
-              <div className="flex items-center gap-2.5 bg-hearth-900/90 border border-cream-100/12 rounded-xl pl-3 pr-1.5 py-1">
-                <div className="text-right">
-                  <div className="text-xs font-semibold text-cream-50 leading-tight">{member.email}</div>
-                  <div className="text-[10px] text-amberwarm-300/90">
-                    {ENTITY_LABEL_MAP[profile.entityType] || "Unified Member"}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleSignOut}
-                  className="p-1.5 rounded-lg text-cream-300/70 hover:text-cream-50 hover:bg-hearth-800 transition"
-                  title="Sign out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </div>
+            <button
+              type="button"
+              onClick={() => setSnowEnabled((s) => !s)}
+              className={`rounded-xl border p-2 transition ${
+                snowEnabled
+                  ? "border-sky-400/30 bg-sky-500/10 text-sky-200"
+                  : "border-white/10 bg-white/5 text-cream-200/60"
+              }`}
+              title="Toggle snow ambience"
+              aria-label="Toggle snow ambience"
+            >
+              <Snowflake className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveTab("relays")}
+              className="relative rounded-xl border border-white/10 bg-white/5 p-2 text-cream-200/80 hover:border-amber-400/30"
+              title="My Relays"
+              aria-label="My Relays"
+            >
+              <Bell className="h-4 w-4" />
+              {relays.length > 0 && (
+                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-hearth-950">
+                  {relays.length}
+                </span>
+              )}
+            </button>
+
+            {user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-cream-100 hover:border-rose-400/40"
+              >
+                <LogOut className="h-3.5 w-3.5 text-amber-300" />
+                <span className="hidden sm:inline">{user.email}</span>
+              </button>
             ) : (
               <button
                 type="button"
-                onClick={() => openAuthModal("signin")}
-                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 hover:from-amberwarm-300 hover:to-amberwarm-400 text-hearth-950 text-xs font-bold shadow-hearth transition"
+                onClick={() => setAuthOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
               >
-                <LogIn className="w-3.5 h-3.5" />
-                {isCognitoConfigured ? "Sign In" : "Configure Cognito"}
+                <LogIn className="h-3.5 w-3.5" />
+                Sign In
               </button>
             )}
           </div>
         </div>
-
-        {/* Navigation Ribbon */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 border-t border-cream-100/[0.06]">
-          <nav className="flex items-center gap-1">
-            {[
-              { id: "map", label: "Live Relief Map", icon: Compass, accent: "glacier" },
-              { id: "hub", label: "Action Hub", icon: PlusCircle, accent: "pine" },
-              {
-                id: "relays",
-                label: "My Relays",
-                icon: PackageCheck,
-                accent: "amber",
-                badge: relays.length,
-              },
-            ].map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              const activeStyles =
-                tab.accent === "glacier"
-                  ? "border-glacier-300 text-glacier-200"
-                  : tab.accent === "pine"
-                  ? "border-pine-400 text-pine-300"
-                  : "border-amberwarm-400 text-amberwarm-300";
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition ${
-                    isActive
-                      ? activeStyles
-                      : "border-transparent text-cream-300/70 hover:text-cream-100"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{tab.label}</span>
-                  {typeof tab.badge === "number" && tab.badge > 0 && (
-                    <span className="ml-0.5 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amberwarm-400/20 text-amberwarm-300 border border-amberwarm-400/30">
-                      {tab.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-2 text-[11px] text-cream-300/70">
-            <span className="w-1.5 h-1.5 rounded-full bg-pine-400 animate-pulse" />
-            <span>AWS Serverless Live Grid &bull; Jaipur &amp; Beyond</span>
-          </div>
-        </div>
       </header>
 
-      {/* Env Warning Strip */}
-      {!isApiConfigured && (
-        <div className="relative z-10 bg-amberwarm-500/12 border-b border-amberwarm-400/30 px-4 py-2 text-xs text-amberwarm-300 text-center">
-          Add <code className="font-mono">VITE_API_BASE_URL</code>,{" "}
-          <code className="font-mono">VITE_COGNITO_USER_POOL_ID</code>, and{" "}
-          <code className="font-mono">VITE_COGNITO_CLIENT_ID</code> to{" "}
-          <code className="font-mono">frontend/.env</code> to connect live AWS resources.
-        </div>
-      )}
-
-      {/* Main Content Container */}
-      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        {/* Editorial Warmth Ledger Hero Strip */}
-        <section className="frost-card rounded-3xl p-5 sm:p-6 animate-fade-up">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-            <div className="space-y-1.5 max-w-2xl">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-amberwarm-300">
-                <Sparkles className="w-3.5 h-3.5" /> Winter Relief Command &bull; 2026
-              </div>
-              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-cream-50 leading-[1.1]">
-                Cozy coordination for cold nights,{" "}
-                <span className="italic text-amberwarm-300">verified atomically.</span>
-              </h1>
-              <p className="text-xs sm:text-sm text-cream-300/80 max-w-xl">
-                Turn everyday commutes into multi-donor relief runs. No single donor needs 20
-                garments—TurtleShell pairs <span className="font-mono text-cream-100">5 + 10 + 5</span>{" "}
-                with zero background GPS tracking and DynamoDB transaction locks.
-              </p>
-            </div>
-
-            {/* Live Ledger Tiles */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
-              <div className="rounded-2xl bg-hearth-950/75 border border-glacier-300/20 px-3.5 py-2.5 min-w-[116px]">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-glacier-300/80 flex items-center gap-1">
-                  <HeartHandshake className="w-3 h-3" /> Still Needed
-                </div>
-                <div className="font-display text-2xl font-semibold text-cream-50 mt-0.5 tabular-nums">
-                  {ledger.unitsRemaining}
-                </div>
-                <div className="text-[10px] text-cream-300/60">units across {needs.length} pins</div>
-              </div>
-
-              <div className="rounded-2xl bg-hearth-950/75 border border-pine-400/20 px-3.5 py-2.5 min-w-[116px]">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-pine-300/80 flex items-center gap-1">
-                  <PackageCheck className="w-3 h-3" /> Surplus Ready
-                </div>
-                <div className="font-display text-2xl font-semibold text-cream-50 mt-0.5 tabular-nums">
-                  {ledger.surplusReady}
-                </div>
-                <div className="text-[10px] text-cream-300/60">{donations.length} donor offers</div>
-              </div>
-
-              <div className="rounded-2xl bg-hearth-950/75 border border-amberwarm-400/20 px-3.5 py-2.5 min-w-[116px]">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-amberwarm-300/90 flex items-center gap-1">
-                  <PawPrint className="w-3 h-3" /> Street Animals
-                </div>
-                <div className="font-display text-2xl font-semibold text-cream-50 mt-0.5 tabular-nums">
-                  {ledger.activeAnimals}
-                </div>
-                <div className="text-[10px] text-cream-300/60">needing warm rescue</div>
-              </div>
-
-              <div className="rounded-2xl bg-hearth-950/75 border border-cream-100/12 px-3.5 py-2.5 min-w-[116px]">
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-cream-300/80 flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3 text-pine-400" /> Handovers
-                </div>
-                <div className="font-display text-2xl font-semibold text-cream-50 mt-0.5 tabular-nums">
-                  {member ? ledger.completedRelays : "—"}
-                </div>
-                <div className="text-[10px] text-cream-300/60">
-                  {member ? `${ledger.activeRelays} active relays` : "sign in to view"}
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="hairline-gold mt-5 opacity-45" />
-        </section>
-
-        {/* Active Tab View */}
-        {activeTab === "map" && (
-          <MapView
-            member={member}
-            needs={needs}
-            donations={donations}
-            animals={animals}
-            loading={loading}
-            onRefresh={refreshData}
-            onOpenAuth={() => openAuthModal("signin")}
-            onClaimSuccess={(claimedRelay) => {
-              setBanner({
-                type: "success",
-                text: `Atomic lock confirmed! Relay ${claimedRelay.relayId} OTP: ${claimedRelay.handoverOtp}`,
-              });
-              refreshData();
-              setActiveTab("relays");
-            }}
-            onError={(msg) => setBanner({ type: "error", text: msg })}
-          />
-        )}
-        {activeTab === "hub" && (
-          <ActionHub
-            member={member}
-            onOpenAuth={() => openAuthModal("signin")}
-            onCreated={(msg) => {
-              setBanner({ type: "success", text: msg });
-              refreshData();
-              setActiveTab("map");
-            }}
-            onError={(msg) => setBanner({ type: "error", text: msg })}
-          />
-        )}
-        {activeTab === "relays" && (
-          <MyRelays
-            member={member}
-            relays={relays}
-            onOpenAuth={() => openAuthModal("signin")}
-            onRefresh={refreshData}
-            onConfirmed={(msg) => {
-              setBanner({ type: "success", text: msg });
-              refreshData();
-            }}
-            onError={(msg) => setBanner({ type: "error", text: msg })}
-          />
-        )}
-      </main>
-
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-cream-100/[0.06] py-4 px-4 sm:px-6 text-center text-[11px] text-cream-300/55">
-        TurtleShell &bull; Built for Winter Hacks 2026 &bull; DynamoDB Single-Table &amp; Atomic
-        Transactions &bull; Zero Background GPS Tracking
-      </footer>
-
-      {/* Floating Toast Notification */}
-      {banner && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 max-w-md w-[calc(100%-2.5rem)] rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-xl flex items-start gap-3 animate-toast-in ${
-            banner.type === "error"
-              ? "bg-rose-950/90 border-rose-400/40 text-rose-100"
-              : "bg-hearth-900/95 border-amberwarm-400/40 text-cream-50"
-          }`}
-          role="status"
-        >
-          {banner.type === "error" ? (
-            <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-          ) : (
-            <CheckCircle2 className="w-5 h-5 text-pine-400 shrink-0 mt-0.5" />
-          )}
-          <div className="text-xs leading-relaxed flex-1">{banner.text}</div>
-          <button
-            type="button"
-            onClick={() => setBanner(null)}
-            className="p-1 rounded-lg text-cream-300/70 hover:text-cream-50 hover:bg-white/10 transition"
-            aria-label="Dismiss notification"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
-      {/* Cognito Unified Member Auth Modal */}
-      {showAuthModal && (
-        <div className="fixed inset-0 bg-hearth-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4 animate-fade-up">
-          <div className="frost-card rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border-cream-100/15">
-            <div className="flex items-start justify-between mb-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-amberwarm-400/15 border border-amberwarm-400/30 flex items-center justify-center">
-                  <HeartHandshake className="w-5 h-5 text-amberwarm-300" />
-                </div>
-                <div>
-                  <h2 className="font-display text-xl font-semibold text-cream-50">
-                    {authMode === "signin"
-                      ? "Welcome Back"
-                      : authMode === "signup"
-                      ? "Join TurtleShell"
-                      : "Verify Your Email"}
-                  </h2>
-                  <p className="text-[11px] text-cream-300/70">Unified Cognito VerifiedMember</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAuthModal(false)}
-                className="p-1.5 rounded-xl bg-hearth-850 text-cream-300/80 hover:text-cream-50 transition"
-                aria-label="Close modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <p className="text-xs text-cream-300/80 leading-relaxed mb-5">
-              One unified account lets Old Age Homes, Orphanages, Govt Schools, NGOs, and individual
-              volunteers raise needs, donate surplus, claim bundles, or rescue street animals.
-            </p>
-
-            <form onSubmit={handleAuthSubmit} className="space-y-3">
-              <input
-                type="email"
-                required
-                placeholder="Email address"
-                value={authForm.email}
-                onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                className="w-full px-3.5 py-2.5 rounded-xl bg-hearth-950/90 border border-cream-100/12 focus:border-amberwarm-400/60 focus:outline-none text-sm text-cream-50 placeholder:text-cream-300/40 transition"
-              />
-              {authMode !== "confirm" && (
-                <div className="relative">
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    required
-                    placeholder="Password (min 8 chars, upper + lower + number)"
-                    value={authForm.password}
-                    onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                    className="w-full pl-3.5 pr-10 py-2.5 rounded-xl bg-hearth-950/90 border border-cream-100/12 focus:border-amberwarm-400/60 focus:outline-none text-sm text-cream-50 placeholder:text-cream-300/40 transition"
-                  />
+      {/* Hero Banner on Main Page */}
+      {activeTab === "feed" && (
+        <section className="mx-auto max-w-7xl px-4 pt-5">
+          <div className="frost-card relative overflow-hidden rounded-3xl border border-white/10">
+            <div className="grid items-center gap-6 lg:grid-cols-12">
+              <div className="space-y-4 p-6 sm:p-8 lg:col-span-7">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-cream-100 sm:text-4xl">
+                  Let&apos;s Bring Happiness to Someone&apos;s Face
+                </h1>
+                <p className="max-w-xl text-sm text-cream-200/80">
+                  We deliver your donations to the right place • Privacy-First &amp; 100% Free
+                  Volunteer Pickup &amp; Drop-Off
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-cream-300/60 hover:text-cream-100"
-                    aria-label="Toggle password visibility"
+                    onClick={() =>
+                      requireAuthThen(() => {
+                        setLinkedNeed(null);
+                        setActiveTab("donate");
+                      })
+                    }
+                    className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    Offer Free Donation / Book Pickup →
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const el = document.getElementById("main-feed");
+                      el?.scrollIntoView({ behavior: "smooth" });
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-cream-100 transition hover:border-amber-400/40"
+                  >
+                    Explore Active Needs
                   </button>
                 </div>
-              )}
-              {authMode === "signup" && (
-                <>
-                  <input
-                    type="text"
-                    placeholder="Display Name / Institution Name"
-                    value={authForm.name}
-                    onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-hearth-950/90 border border-cream-100/12 focus:border-amberwarm-400/60 focus:outline-none text-sm text-cream-50 placeholder:text-cream-300/40 transition"
-                  />
-                  <select
-                    value={authForm.entityType}
-                    onChange={(e) => setAuthForm({ ...authForm, entityType: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-hearth-950/90 border border-cream-100/12 focus:border-amberwarm-400/60 focus:outline-none text-sm text-cream-50 transition"
-                  >
-                    {ENTITY_TYPES.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-hearth-900">
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
-                </>
-              )}
-              {authMode === "confirm" && (
-                <input
-                  type="text"
-                  required
-                  placeholder="6-digit email verification code"
-                  value={authForm.code}
-                  onChange={(e) => setAuthForm({ ...authForm, code: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-hearth-950/90 border border-amberwarm-400/40 focus:border-amberwarm-400 focus:outline-none text-sm font-mono tracking-[0.25em] text-center text-cream-50 placeholder:tracking-normal placeholder:font-sans placeholder:text-cream-300/40 transition"
+                <p className="text-[11px] text-emerald-300/90">
+                  ✓ Masked Donor Identity • Verified NGOs Only • Independent Recipient OTP
+                </p>
+              </div>
+              <div className="relative h-56 w-full lg:col-span-5 lg:h-72">
+                <img
+                  src="/hero-shelter.jpg"
+                  alt="Volunteer sheltering an elderly person and sleeping street dog from rain"
+                  className="h-full w-full object-cover object-center"
                 />
-              )}
-              <button
-                type="submit"
-                disabled={authSubmitting}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-amberwarm-400 to-amberwarm-500 hover:from-amberwarm-300 hover:to-amberwarm-400 disabled:opacity-60 text-hearth-950 text-sm font-bold shadow-hearth transition mt-1"
-              >
-                {authSubmitting
-                  ? "Working..."
-                  : authMode === "signin"
-                  ? "Sign In"
-                  : authMode === "signup"
-                  ? "Create Unified Account"
-                  : "Verify & Sign In"}
-              </button>
-            </form>
-
-            <div className="mt-5 pt-4 border-t border-cream-100/[0.08] text-xs text-cream-300/75 flex items-center justify-between">
-              {authMode === "signin" ? (
-                <button
-                  type="button"
-                  onClick={() => setAuthMode("signup")}
-                  className="text-amberwarm-300 hover:underline font-medium"
-                >
-                  New here? Register
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setAuthMode("signin")}
-                  className="text-amberwarm-300 hover:underline font-medium"
-                >
-                  Already registered? Sign in
-                </button>
-              )}
-              <span className="flex items-center gap-1 text-cream-300/50">
-                <MapPin className="w-3 h-3" /> Cognito JWT
-              </span>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-hearth-950/90 via-hearth-950/20 to-transparent lg:from-hearth-950/80" />
+              </div>
             </div>
           </div>
+        </section>
+      )}
+
+      {/* Collapsible Side Navigation Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside className="frost-card relative z-10 flex h-full w-64 flex-col border-r border-white/10 p-4">
+            <div className="mb-4 flex items-center justify-between">
+              <span className="font-display text-base font-bold text-cream-100">
+                KindTurtle Menu
+              </span>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="rounded-lg p-1 text-cream-200/70 hover:bg-white/10"
+                aria-label="Close navigation menu"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(item.id);
+                      setSidebarOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                      active
+                        ? "bg-amber-400/20 text-amber-200"
+                        : "text-cream-200/75 hover:bg-white/5 hover:text-cream-100"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          </aside>
         </div>
       )}
+
+      {/* Main Content + Right Sidebar */}
+      <div id="main-feed" className="mx-auto grid max-w-7xl grid-cols-1 gap-5 px-4 py-5 lg:grid-cols-12">
+        {/* Center Main Feed */}
+        <main className={`min-w-0 ${activeTab === "feed" ? "lg:col-span-9" : "lg:col-span-12"}`}>
+          {activeTab === "feed" && (
+            <HomeFeed
+              needs={needs}
+              animals={animals}
+              loading={loading}
+              error={error}
+              searchQuery={searchQuery}
+              onRetry={loadData}
+              onOfferDonation={(need) =>
+                requireAuthThen(() => {
+                  setLinkedNeed(need);
+                  setActiveTab("donate");
+                })
+              }
+              onClaimRelay={(need) =>
+                requireAuthThen(() => {
+                  setSelectedNeedForRelay(need);
+                  setHeadingOutOpen(true);
+                })
+              }
+            />
+          )}
+
+          {activeTab === "map" && (
+            <div className="frost-card overflow-hidden rounded-2xl p-2">
+              <MapView
+                member={user}
+                needs={needs}
+                donations={donations}
+                animals={animals}
+                loading={loading}
+                onRefresh={loadData}
+                onOpenAuth={() => setAuthOpen(true)}
+                onClaimSuccess={() => {
+                  loadData();
+                  setActiveTab("relays");
+                }}
+                onError={(msg) => setError(msg)}
+              />
+            </div>
+          )}
+
+          {activeTab === "action" && (
+            <ActionHub
+              member={user}
+              onOpenAuth={() => setAuthOpen(true)}
+              onCreated={loadData}
+              onError={(msg) => setError(msg)}
+            />
+          )}
+
+          {activeTab === "relays" && (
+            <MyRelays
+              member={user}
+              relays={relays}
+              onOpenAuth={() => setAuthOpen(true)}
+              onConfirmed={loadData}
+              onError={(msg) => setError(msg)}
+            />
+          )}
+
+          {activeTab === "impact" && (
+            <ImpactDashboard relays={relays} needs={needs} animals={animals} />
+          )}
+
+          {activeTab === "post-need" && (
+            <PostNeedWizard
+              user={user}
+              onRequireAuth={() => setAuthOpen(true)}
+              onSuccess={() => {
+                loadData();
+                setActiveTab("feed");
+              }}
+            />
+          )}
+
+          {activeTab === "donate" && (
+            <DonationWizard
+              user={user}
+              linkedNeed={linkedNeed}
+              onRequireAuth={() => setAuthOpen(true)}
+              onSuccess={() => {
+                setLinkedNeed(null);
+                loadData();
+                setActiveTab("feed");
+              }}
+            />
+          )}
+
+          {activeTab === "admin" && (
+            <AdminVerification
+              user={user}
+              profile={profile}
+              onRequireAuth={() => setAuthOpen(true)}
+              onProfileUpdated={refreshUser}
+            />
+          )}
+
+          {activeTab === "why" && (
+            <WhyKindTurtle
+              onOfferDonation={() =>
+                requireAuthThen(() => {
+                  setLinkedNeed(null);
+                  setActiveTab("donate");
+                })
+              }
+              onExploreFeed={() => setActiveTab("feed")}
+            />
+          )}
+        </main>
+
+        {/* Right Sidebar (Home Page Only) */}
+        {activeTab === "feed" && (
+          <aside className="space-y-4 lg:col-span-3">
+            <div className="frost-card rounded-2xl p-4">
+              <h2 className="font-display text-sm font-semibold text-cream-100">
+                Quick Actions
+              </h2>
+              <div className="mt-3 space-y-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    requireAuthThen(() => {
+                      setLinkedNeed(null);
+                      setActiveTab("donate");
+                    })
+                  }
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-3 py-2 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
+                >
+                  <HeartHandshake className="h-4 w-4" />
+                  Offer Free Donation
+                </button>
+                <button
+                  type="button"
+                  onClick={() => requireAuthThen(() => setActiveTab("post-need"))}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-cream-100 transition hover:border-amber-400/40"
+                >
+                  <PackagePlus className="h-4 w-4 text-amber-300" />
+                  Post Need
+                </button>
+              </div>
+            </div>
+
+            <div className="frost-card rounded-2xl p-4">
+              <h2 className="font-display text-sm font-semibold text-cream-100">
+                How Things Work
+              </h2>
+              <ol className="mt-3 space-y-2.5 text-xs">
+                {[
+                  {
+                    step: "1",
+                    title: "Admin Verification",
+                    desc: "Donors, volunteers & NGOs get verified first.",
+                  },
+                  {
+                    step: "2",
+                    title: "Post Need or Offer",
+                    desc: "Matched by category, age group & condition.",
+                  },
+                  {
+                    step: "3",
+                    title: "Route & Vicinity Match",
+                    desc: "Volunteers claim pickups along their travel path.",
+                  },
+                  {
+                    step: "4",
+                    title: "Dual-OTP Handover",
+                    desc: "Pickup OTP + NGO Delivery OTP confirm impact.",
+                  },
+                ].map((item) => (
+                  <li key={item.step} className="flex items-start gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#1A282D] font-mono text-[11px] font-bold text-[#14B8A6]">
+                      {item.step}
+                    </span>
+                    <div>
+                      <div className="font-medium text-cream-100">{item.title}</div>
+                      <div className="text-[11px] text-cream-200/65">{item.desc}</div>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <button
+                type="button"
+                onClick={() => setActiveTab("why")}
+                className="mt-3 w-full rounded-xl border border-[#272729] bg-[#1A282D] py-2 text-xs font-medium text-[#14B8A6] transition hover:border-[#14B8A6]/40"
+              >
+                Why use KindTurtle? →
+              </button>
+            </div>
+
+            <div className="frost-card rounded-2xl p-4">
+              <h2 className="font-display text-sm font-semibold text-cream-100">
+                Recent Needs
+              </h2>
+              {needs.length === 0 ? (
+                <p className="mt-2 text-xs text-cream-200/60">
+                  No verified requests yet.
+                </p>
+              ) : (
+                <ul className="mt-3 space-y-2.5">
+                  {needs.slice(0, 5).map((n) => (
+                    <li
+                      key={n.needId || n.id}
+                      className="rounded-xl border border-[#272729] bg-[#1A282D]/40 p-2.5 text-xs"
+                    >
+                      <div className="font-medium text-cream-100">
+                        {n.item || n.title}
+                      </div>
+                      <div className="mt-0.5 flex items-center justify-between text-[11px] text-cream-200/65">
+                        <span>{n.orgName || "Verified Member"}</span>
+                        <span className="font-mono text-[#14B8A6]">
+                          {n.remainingQty ?? n.quantity ?? 0} open
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div className="mt-3 border-t border-[#272729] pt-2.5 text-[11px] text-cream-200/70">
+                NGO-confirmed delivered:{" "}
+                <span className="font-mono font-semibold text-[#14B8A6]">
+                  {relays
+                    .filter((r) => ["DELIVERED", "DONE"].includes((r.status || "").toUpperCase()))
+                    .reduce((sum, r) => sum + Number(r.deliveredQty || r.totalQty || 0), 0)}{" "}
+                  items
+                </span>
+              </div>
+            </div>
+          </aside>
+        )}
+      </div>
+
+      {headingOutOpen && (
+        <HeadingOutDrawer
+          member={user}
+          initialPrefill={
+            selectedNeedForRelay
+              ? {
+                  destLng: String(selectedNeedForRelay.lng ?? "75.8200"),
+                  destLat: String(selectedNeedForRelay.lat ?? "26.9300"),
+                  category: selectedNeedForRelay.category || "",
+                }
+              : undefined
+          }
+          onOpenAuth={() => setAuthOpen(true)}
+          onClose={() => setHeadingOutOpen(false)}
+          onRouteMatched={() => {}}
+          onError={() => {}}
+          onClaimSuccess={() => {
+            setHeadingOutOpen(false);
+            loadData();
+            setActiveTab("relays");
+          }}
+        />
+      )}
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        onAuthenticated={refreshUser}
+      />
     </div>
   );
 }

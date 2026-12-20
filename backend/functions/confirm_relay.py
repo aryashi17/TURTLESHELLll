@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hmac
 from typing import Any
 
 from botocore.exceptions import ClientError
 
 from common.db import get_item, table_name, transact_write_items, update_item_fields
-from common.responses import error_response, json_response, map_dynamodb_error, parse_json_body
+from common.responses import error_response, get_user_id, json_response, map_dynamodb_error, parse_json_body
 
 
 def _extract_relay_id(event: dict[str, Any]) -> str:
@@ -43,11 +44,20 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
     if not relay:
         return error_response(404, f"Relay {relay_id} not found.")
 
+    user_id = get_user_id(event)
+    if relay.get("volunteerId") and relay.get("volunteerId") != user_id:
+        return error_response(403, "Not authorized to confirm this relay.")
+
     if relay.get("state") == "DONE":
         return error_response(409, "Relay handover was already confirmed.", code="ALREADY_DONE")
 
+    attempts = int(relay.get("otpAttempts", 0))
+    if attempts >= 5:
+        return error_response(429, "Too many failed OTP attempts. Relay locked.", code="OTP_LOCKED")
+
     expected_otp = str(relay.get("handoverOtp", ""))
-    if otp != expected_otp:
+    if not hmac.compare_digest(otp, expected_otp):
+        update_item_fields(f"RELAY#{relay_id}", "META", {"otpAttempts": attempts + 1})
         return error_response(400, "Invalid 4-digit handover OTP.", code="INVALID_OTP")
 
     confirmed_at = datetime.now(timezone.utc).isoformat()

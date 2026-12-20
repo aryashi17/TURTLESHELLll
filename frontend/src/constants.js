@@ -1,12 +1,12 @@
 export const ENTITY_TYPES = [
-  { id: "individual", label: "Individual Commuter / Volunteer" },
+  { id: "individual", label: "Individual" },
+  { id: "volunteer", label: "Volunteer" },
+  { id: "community", label: "Community" },
+  { id: "orphanage", label: "Orphanage" },
   { id: "old_age_home", label: "Old Age Home" },
-  { id: "orphanage", label: "Orphanage / Children's Home" },
-  { id: "govt_school", label: "Government School" },
-  { id: "ngo", label: "NGO / Relief Collective" },
-  { id: "shelter", label: "Night Shelter / Rain Basera" },
+  { id: "govt_school", label: "School / Institute / College" },
+  { id: "ngo", label: "NGO / Shelter" },
   { id: "animal_welfare", label: "Animal Welfare / Rescue Group" },
-  { id: "community_kitchen", label: "Community Kitchen / Hostel" },
 ];
 
 export const ENTITY_LABEL_MAP = Object.fromEntries(
@@ -45,6 +45,24 @@ export const ANIMAL_SPECIES = [
   "Goat",
   "Bird",
   "Other Street Animal",
+];
+
+export const CATEGORIES = RELIEF_CATEGORIES.map((c) => c.id);
+
+export const AGE_GROUPS = [
+  "All Ages",
+  "Infants & Toddlers (0-3)",
+  "Children (4-12)",
+  "Youth & Adults (13-59)",
+  "Elderly (60+)",
+  "Street Animals",
+];
+
+export const CONDITIONS = [
+  "New / Unused",
+  "Gently Used (Clean)",
+  "Warm & Intact",
+  "Sealed / Packaged",
 ];
 
 export const LOCATION_PRESETS = [

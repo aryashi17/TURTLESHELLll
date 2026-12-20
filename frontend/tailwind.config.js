@@ -40,17 +40,9 @@ export default {
           500: "#0ea5e9",
         },
       },
-      boxShadow: {
-        frost: "0 12px 40px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 0 rgba(255, 255, 255, 0.06)",
-        hearth: "0 0 0 1px rgba(234, 176, 99, 0.28), 0 16px 40px -12px rgba(217, 145, 59, 0.22)",
-        glacier: "0 0 0 1px rgba(125, 211, 252, 0.25), 0 14px 34px -14px rgba(56, 189, 248, 0.25)",
-      },
       animation: {
-        "fade-up": "fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "slide-in-right": "slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "pulse-warm": "pulseWarm 2.6s ease-in-out infinite",
-        "toast-in": "toastIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both",
-        "stamp-in": "stampIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both",
+        "fade-up": "fadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both",
+        "slide-in-right": "slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both",
       },
       keyframes: {
         fadeUp: {

@@ -66,14 +66,14 @@ export default function HeadingOutDrawer({
         }),
       });
       setResult(data);
-      onRouteMatched(data);
+      onRouteMatched?.(data);
     } catch (err) {
       const msg =
         err.status === 401
           ? "Session required for this API route. Sign in with VerifiedMember first."
           : err.message;
       setDrawerError(msg);
-      onError(msg);
+      onError?.(msg);
     } finally {
       setSearching(false);
     }
@@ -83,7 +83,7 @@ export default function HeadingOutDrawer({
     setDrawerError(null);
     if (!member) {
       setDrawerError("Please sign in with VerifiedMember to claim and lock this bundle atomically.");
-      onOpenAuth();
+      onOpenAuth?.();
       return;
     }
     setClaimingId(bundle.needId);
@@ -96,14 +96,14 @@ export default function HeadingOutDrawer({
           stops: bundle.stops.map((s) => ({ offerId: s.offerId, qty: s.qty })),
         }),
       });
-      onClaimSuccess(claimed);
+      onClaimSuccess?.(claimed);
     } catch (err) {
       const msg =
         err.status === 401
           ? "Your login session expired or is missing. Sign in again to claim."
           : err.message;
       setDrawerError(msg);
-      onError(msg);
+      onError?.(msg);
     } finally {
       setClaimingId(null);
     }

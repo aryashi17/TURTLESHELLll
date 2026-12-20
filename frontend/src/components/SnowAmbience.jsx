@@ -4,10 +4,15 @@ export default function SnowAmbience({ enabled = true }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
-    if (!enabled) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-
     const canvas = canvasRef.current;
+    if (!enabled) {
+      if (canvas) {
+        const ctx = canvas.getContext("2d");
+        ctx?.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      return;
+    }
+
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;

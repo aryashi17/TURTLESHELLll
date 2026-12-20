@@ -86,7 +86,7 @@ def _invoke_bedrock_triage(
     )
 
     client = bedrock_client or boto3.client("bedrock-runtime")
-    if model_id.startswith("amazon.nova"):
+    if "amazon.nova" in model_id:
         body = {
             "system": [{"text": system_prompt}],
             "messages": [{"role": "user", "content": [{"text": user_prompt}]}],

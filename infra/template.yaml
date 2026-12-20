@@ -39,7 +39,7 @@ Resources:
   TurtleShellTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      TableName: TurtleShellTable
+      TableName: !Sub TurtleShellTable-${EnvironmentName}
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: PK
@@ -71,6 +71,7 @@ Resources:
   MediaBucket:
     Type: AWS::S3::Bucket
     Properties:
+      BucketName: !Sub turtleshell-media-${EnvironmentName}-${AWS::AccountId}-${AWS::Region}
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
         BlockPublicPolicy: true
@@ -219,6 +220,7 @@ Resources:
               Action:
                 - dynamodb:PutItem
                 - dynamodb:GetItem
+                - dynamodb:UpdateItem
                 - dynamodb:Query
                 - dynamodb:Scan
               Resource:
@@ -252,6 +254,7 @@ Resources:
               Action:
                 - dynamodb:PutItem
                 - dynamodb:GetItem
+                - dynamodb:UpdateItem
                 - dynamodb:Query
                 - dynamodb:Scan
               Resource:
@@ -319,9 +322,8 @@ Resources:
               Action:
                 - s3:GetObject
               Resource:
-                - !Sub arn:${AWS::Partition}:s3:::${AWS::StackName}-media-${AWS::AccountId}/*
-                - !Sub arn:${AWS::Partition}:s3:::*/donations/*
-                - !Sub arn:${AWS::Partition}:s3:::*/animals/*
+                - !Sub arn:${AWS::Partition}:s3:::turtleshell-media-${EnvironmentName}-${AWS::AccountId}-${AWS::Region}/donations/*
+                - !Sub arn:${AWS::Partition}:s3:::turtleshell-media-${EnvironmentName}-${AWS::AccountId}-${AWS::Region}/animals/*
             - Effect: Allow
               Action:
                 - rekognition:DetectModerationLabels
@@ -334,6 +336,7 @@ Resources:
                 - !Sub arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${BedrockModelId}
             - Effect: Allow
               Action:
+                - dynamodb:GetItem
                 - dynamodb:Query
                 - dynamodb:Scan
                 - dynamodb:UpdateItem
@@ -393,8 +396,6 @@ Resources:
             ApiId: !Ref TurtleShellHttpApi
             Path: /optimizer/route-match
             Method: POST
-            Auth:
-              Authorizer: NONE
 
   ClaimRelayFunction:
     Type: AWS::Serverless::Function

@@ -60,9 +60,17 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
         if notify_tier not in _VALID_NOTIFY_TIERS:
             return error_response(400, f"notifyTier must be one of {sorted(_VALID_NOTIFY_TIERS)}")
 
+        existing = get_item(pk, "PROFILE") or {}
         home_geohash = str(body.get("homeGeohash", "")).strip()
         if not home_geohash and body.get("lat") is not None and body.get("lng") is not None:
-            home_geohash = encode_geohash(float(body["lat"]), float(body["lng"]), precision=5)
+            try:
+                lat = float(body["lat"])
+                lng = float(body["lng"])
+            except (TypeError, ValueError):
+                return error_response(400, "lat and lng must be numeric.")
+            if not (-90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0):
+                return error_response(400, "lat must be in [-90, 90] and lng in [-180, 180].")
+            home_geohash = encode_geohash(lat, lng, precision=5)
 
         profile = {
             "PK": pk,
@@ -72,7 +80,9 @@ def lambda_handler(event: dict[str, Any], _context: Any = None) -> dict[str, Any
             "entityType": entity_type,
             "notifyTier": notify_tier,
             "homeGeohash": home_geohash,
-            "verifiedBadge": True,
+            "verifiedBadge": bool(existing.get("verifiedBadge", False)),
+            "volunteerVerified": bool(existing.get("volunteerVerified", False)),
+            "ngoVerified": bool(existing.get("ngoVerified", False)),
             "updatedAt": datetime.now(timezone.utc).isoformat(),
         }
         put_item(profile)
