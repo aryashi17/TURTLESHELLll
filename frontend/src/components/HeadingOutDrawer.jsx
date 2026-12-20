@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -39,6 +39,15 @@ export default function HeadingOutDrawer({
   const [claimingId, setClaimingId] = useState(null);
   const [drawerError, setDrawerError] = useState(null);
   const [result, setResult] = useState(null);
+
+  useEffect(() => {
+    getCurrentLocationOnce()
+      .then((pos) => {
+        setOriginLat(pos.lat.toFixed(4));
+        setOriginLng(pos.lng.toFixed(4));
+      })
+      .catch(() => {});
+  }, []);
 
   const handleUseCurrentOnce = async () => {
     setDrawerError(null);

@@ -75,6 +75,7 @@ export default function AdminVerification({
   const isAdmin = Boolean(
     profile?.isAdmin ||
       profile?.role === "admin" ||
+      profile?.entityType === "admin" ||
       (user?.email || "").toLowerCase().includes("admin")
   );
 

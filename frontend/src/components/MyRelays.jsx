@@ -209,21 +209,11 @@ export default function MyRelays({ member, relays, onOpenAuth, onRefresh, onConf
                   <div className="space-y-3 pt-3 border-t border-cream-100/[0.08]">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-cream-300/75 flex items-center gap-1.5">
-                        <KeyRound className="w-3.5 h-3.5 text-amberwarm-300" /> Handover Code
+                        <KeyRound className="w-3.5 h-3.5 text-amberwarm-300" /> Delivery OTP
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyOtp(relay.relayId, relay.handoverOtp)}
-                        className="inline-flex items-center gap-1.5 font-mono font-bold tracking-[0.2em] text-amberwarm-300 bg-amberwarm-400/12 border border-amberwarm-400/30 hover:bg-amberwarm-400/20 px-2.5 py-1 rounded-lg transition"
-                        title="Click to copy OTP"
-                      >
-                        {relay.handoverOtp}
-                        {copiedId === relay.relayId ? (
-                          <Check className="w-3 h-3 text-pine-300" />
-                        ) : (
-                          <Copy className="w-3 h-3 opacity-70" />
-                        )}
-                      </button>
+                      <span className="text-[11px] font-medium text-[#14B8A6]">
+                        Ask NGO / Recipient at drop-off
+                      </span>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2.5">

@@ -7,6 +7,7 @@ export const ENTITY_TYPES = [
   { id: "govt_school", label: "School / Institute / College" },
   { id: "ngo", label: "NGO / Shelter" },
   { id: "animal_welfare", label: "Animal Welfare / Rescue Group" },
+  { id: "admin", label: "Admin" },
 ];
 
 export const ENTITY_LABEL_MAP = Object.fromEntries(
