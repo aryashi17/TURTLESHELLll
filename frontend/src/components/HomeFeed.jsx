@@ -15,6 +15,7 @@ import {
 
 export default function HomeFeed({
   needs,
+  donations,
   animals,
   loading,
   error,
@@ -23,8 +24,14 @@ export default function HomeFeed({
   onOfferDonation,
   onClaimRelay,
 }) {
-  const [filterType, setFilterType] = useState("all"); // all | needs | animals
-  const [votes, setVotes] = useState({});
+  const [filterType, setFilterType] = useState("all"); // all | needs | offers | animals
+  const [votes, setVotes] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("kindturtle_votes") || "{}");
+    } catch {
+      return {};
+    }
+  });
   const [copiedId, setCopiedId] = useState(null);
   const [reportedIds, setReportedIds] = useState({});
 
@@ -48,6 +55,26 @@ export default function HomeFeed({
       };
     });
 
+    const donationPosts = (donations || []).map((d) => {
+      const rawAuthor = d.donorName || d.createdByName || "KindNeighbor";
+      const author = rawAuthor.replace(/^(u\/|n\/)/i, "");
+      return {
+        id: `donation:${d.offerId || d.donationId || d.id}`,
+        kind: "donation",
+        title: d.title || d.item || "Surplus Winter Donation",
+        subtitle: author,
+        category: d.category || "winter_clothes",
+        ageGroup: d.ageGroup || "All Ages",
+        condition: d.condition || "Gently Used",
+        urgency: "OFFER",
+        verified: Boolean(d.verified ?? true),
+        qtyText: `${d.availableQty ?? d.qty ?? d.quantity ?? 0} available`,
+        photoUrl: d.photoUrl || d.imageUrl || d.mediaUrl || "",
+        createdAt: d.createdAt || "",
+        raw: d,
+      };
+    });
+
     const animalPosts = (animals || []).map((a) => {
       const rawAuthor = a.reportedByName || "Community Spotter";
       const author = rawAuthor.replace(/^(u\/|n\/)/i, "");
@@ -62,6 +89,7 @@ export default function HomeFeed({
         urgency: a.urgency || "HIGH",
         verified: Boolean(a.verified || a.rekognitionVerified),
         qtyText: a.notes || "Pinned for winter rescue & warm bedding",
+        photoUrl: a.photoUrl || a.imageUrl || a.mediaUrl || "",
         createdAt: a.createdAt || "",
         raw: a,
       };
@@ -70,9 +98,11 @@ export default function HomeFeed({
     const combined =
       filterType === "needs"
         ? needPosts
-        : filterType === "animals"
-          ? animalPosts
-          : [...needPosts, ...animalPosts];
+        : filterType === "offers"
+          ? donationPosts
+          : filterType === "animals"
+            ? animalPosts
+            : [...needPosts, ...donationPosts, ...animalPosts];
 
     const q = (searchQuery || "").trim().toLowerCase();
     const filtered = q
@@ -85,12 +115,18 @@ export default function HomeFeed({
       : combined;
 
     return filtered.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-  }, [needs, animals, filterType, searchQuery]);
+  }, [needs, donations, animals, filterType, searchQuery]);
 
   function handleVote(postId, dir) {
     setVotes((prev) => {
       const current = prev[postId] || 0;
-      return { ...prev, [postId]: current === dir ? 0 : dir };
+      const next = { ...prev, [postId]: current === dir ? 0 : dir };
+      try {
+        localStorage.setItem("kindturtle_votes", JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
     });
   }
 
@@ -114,6 +150,7 @@ export default function HomeFeed({
           {[
             { id: "all", label: "For You" },
             { id: "needs", label: `Needs (${needs?.length || 0})` },
+            { id: "offers", label: `Offers (${donations?.length || 0})` },
             { id: "animals", label: `Street Animals (${animals?.length || 0})` },
           ].map((tab) => (
             <button
@@ -204,11 +241,23 @@ export default function HomeFeed({
                 {post.title}
               </h3>
 
-              {/* Concise Attribute / Quantity Line */}
+              {/* Concise Attribute / Quantity Line (masked vicinity only) */}
               <p className="mt-0.5 text-xs text-cream-200/75">
                 {post.category} · {post.ageGroup} · {post.condition} ·{" "}
                 <span className="font-mono text-[#14B8A6]">{post.qtyText}</span>
+                {post.raw?.vicinity ? ` · ${post.raw.vicinity}` : " · Local Vicinity"}
               </p>
+
+              {post.photoUrl && (
+                <div className="mt-2 overflow-hidden rounded-xl border border-[#272729]">
+                  <img
+                    src={post.photoUrl}
+                    alt={post.title}
+                    className="max-h-64 w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              )}
 
               {/* Muted #1A282D Action Pills */}
               <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">

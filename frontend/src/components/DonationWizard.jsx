@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   HeartHandshake,
   UploadCloud,
@@ -53,6 +53,15 @@ export default function DonationWizard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  useEffect(() => {
+    getCurrentLocationOnce()
+      .then((pos) => {
+        setLat(pos.lat.toFixed(5));
+        setLng(pos.lng.toFixed(5));
+      })
+      .catch(() => {});
+  }, []);
 
   async function handleUseLocationOnce() {
     setError("");

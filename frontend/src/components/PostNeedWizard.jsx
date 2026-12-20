@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { PackagePlus, MapPin, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { apiFetch, getCurrentLocationOnce } from "../api";
 import {
@@ -24,6 +24,15 @@ export default function PostNeedWizard({ user, onRequireAuth, onSuccess }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
+
+  useEffect(() => {
+    getCurrentLocationOnce()
+      .then((pos) => {
+        setLat(pos.lat.toFixed(5));
+        setLng(pos.lng.toFixed(5));
+      })
+      .catch(() => {});
+  }, []);
 
   function handleCategoryChange(nextCat) {
     setCategory(nextCat);

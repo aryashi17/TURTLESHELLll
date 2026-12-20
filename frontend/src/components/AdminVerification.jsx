@@ -72,6 +72,11 @@ export default function AdminVerification({
   }
 
   const status = profile?.verificationStatus || (profile?.verified ? "VERIFIED" : "UNVERIFIED");
+  const isAdmin = Boolean(
+    profile?.isAdmin ||
+      profile?.role === "admin" ||
+      (user?.email || "").toLowerCase().includes("admin")
+  );
 
   return (
     <div className="divide-y divide-[#272729]">
@@ -187,9 +192,9 @@ export default function AdminVerification({
           fulfil relays.
         </p>
 
-        {!user ? (
+        {!user || !isAdmin ? (
           <p className="mt-3 text-xs text-cream-200/60">
-            Sign in to view and manage verification requests.
+            Admin sign-in required to review and approve verification requests.
           </p>
         ) : (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs">

@@ -140,6 +140,14 @@ export default function App() {
       setAuthOpen(true);
       return;
     }
+    const hasSubmittedVerification =
+      Boolean(profile?.verified) ||
+      ["PENDING", "VERIFIED"].includes((profile?.verificationStatus || "").toUpperCase());
+    if (!hasSubmittedVerification) {
+      setError("Please submit your verification request in Admin Verify before posting or joining relays.");
+      setActiveTab("admin");
+      return;
+    }
     fn();
   }
 
@@ -180,7 +188,7 @@ export default function App() {
               <img
                 src="/kindturtle-logo.jpg"
                 alt="KindTurtle logo"
-                className="h-9 w-9 rounded-xl object-cover"
+                className="h-9 w-9 rounded-full bg-white p-0.5 object-contain ring-1 ring-[#272729]"
               />
               <div>
                 <span className="font-display text-lg font-bold tracking-tight text-cream-100">
@@ -419,6 +427,7 @@ export default function App() {
           {activeTab === "feed" && (
             <HomeFeed
               needs={needs}
+              donations={donations}
               animals={animals}
               loading={loading}
               error={error}

@@ -50,7 +50,7 @@ export default function WhyKindTurtle({ onOfferDonation, onExploreFeed }) {
           <img
             src="/kindturtle-logo.jpg"
             alt="KindTurtle logo"
-            className="h-12 w-12 rounded-2xl object-cover"
+            className="h-12 w-12 rounded-full bg-white p-1 object-contain ring-1 ring-[#272729]"
           />
           <div>
             <h1 className="font-display text-2xl font-bold text-cream-100">

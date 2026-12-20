@@ -87,7 +87,7 @@ export default function AuthModal({ open, onClose, onAuthenticated }) {
           <img
             src="/kindturtle-logo.jpg"
             alt="KindTurtle logo"
-            className="h-10 w-10 rounded-xl object-cover"
+            className="h-10 w-10 rounded-full bg-white p-0.5 object-contain ring-1 ring-[#272729]"
           />
           <div>
             <h2 className="font-display text-lg font-semibold">

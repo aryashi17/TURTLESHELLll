@@ -41,6 +41,18 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
 
   const animalPreview = useFilePreview(animalForm.file);
 
+  useEffect(() => {
+    getCurrentLocationOnce()
+      .then((pos) => {
+        setAnimalForm((prev) => ({
+          ...prev,
+          lat: Number(pos.lat.toFixed(5)),
+          lng: Number(pos.lng.toFixed(5)),
+        }));
+      })
+      .catch(() => {});
+  }, []);
+
   const ensureAuth = () => {
     if (!member) {
       onError?.("Please sign in first to pin a street animal.");
