@@ -42,6 +42,7 @@ const PRIVACY_TIERS = ["NONE", "ROUTE", "ALL"];
 export default function App() {
   const [activeTab, setActiveTab] = useState("feed");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [bellOpen, setBellOpen] = useState(false);
   const [snowEnabled, setSnowEnabled] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [notifyTier, setNotifyTier] = useState("ROUTE");
@@ -156,7 +157,7 @@ export default function App() {
 
   return (
     <div className="winter-canvas-bg min-h-screen text-cream-100">
-      <SnowAmbience enabled={snowEnabled} />
+      <SnowAmbience enabled={snowEnabled && activeTab === "feed"} />
 
       {/* Sticky Top Navbar */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-hearth-950/85 backdrop-blur-md">
@@ -204,28 +205,6 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* 3-tier privacy toggle */}
-            <div
-              className="hidden items-center gap-1 rounded-xl border border-white/10 bg-white/5 p-1 text-[11px] sm:flex"
-              title="3-tier alert privacy: NONE | ROUTE | ALL"
-            >
-              <Shield className="ml-1.5 h-3.5 w-3.5 text-amber-300" />
-              {PRIVACY_TIERS.map((tier) => (
-                <button
-                  key={tier}
-                  type="button"
-                  onClick={() => handlePrivacyChange(tier)}
-                  className={`rounded-lg px-2 py-1 font-mono font-medium transition ${
-                    notifyTier === tier
-                      ? "bg-amber-400/20 text-amber-200"
-                      : "text-cream-200/60 hover:text-cream-100"
-                  }`}
-                >
-                  {tier}
-                </button>
-              ))}
-            </div>
-
             <button
               type="button"
               onClick={() => setSnowEnabled((s) => !s)}
@@ -240,20 +219,59 @@ export default function App() {
               <Snowflake className="h-4 w-4" />
             </button>
 
-            <button
-              type="button"
-              onClick={() => setActiveTab("relays")}
-              className="relative rounded-xl border border-white/10 bg-white/5 p-2 text-cream-200/80 hover:border-amber-400/30"
-              title="My Relays"
-              aria-label="My Relays"
-            >
-              <Bell className="h-4 w-4" />
-              {relays.length > 0 && (
-                <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-hearth-950">
-                  {relays.length}
-                </span>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setBellOpen((o) => !o)}
+                className="relative rounded-xl border border-white/10 bg-white/5 p-2 text-cream-200/80 hover:border-amber-400/30"
+                title="Alerts & Privacy Tier"
+                aria-label="Alerts & Privacy Tier"
+              >
+                <Bell className="h-4 w-4" />
+                {relays.length > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-amber-400 text-[10px] font-bold text-hearth-950">
+                    {relays.length}
+                  </span>
+                )}
+              </button>
+
+              {bellOpen && (
+                <div className="frost-card absolute right-0 mt-2 w-64 rounded-2xl p-3 shadow-xl z-50 space-y-3">
+                  <div>
+                    <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-cream-100">
+                      <Shield className="h-3.5 w-3.5 text-amber-300" />
+                      Alert Privacy Tier
+                    </div>
+                    <div className="flex items-center gap-1 rounded-xl border border-[#272729] bg-[#0B1416] p-1 text-[11px]">
+                      {PRIVACY_TIERS.map((tier) => (
+                        <button
+                          key={tier}
+                          type="button"
+                          onClick={() => handlePrivacyChange(tier)}
+                          className={`flex-1 rounded-lg py-1 font-mono font-medium transition ${
+                            notifyTier === tier
+                              ? "bg-amber-400/20 text-amber-200"
+                              : "text-cream-200/60 hover:text-cream-100"
+                          }`}
+                        >
+                          {tier}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBellOpen(false);
+                      setActiveTab("relays");
+                    }}
+                    className="w-full rounded-xl bg-[#1A282D] py-2 text-xs font-medium text-cream-100 hover:bg-[#23353b]"
+                  >
+                    View My Relays ({relays.length})
+                  </button>
+                </div>
               )}
-            </button>
+            </div>
 
             {user ? (
               <button
@@ -300,7 +318,7 @@ export default function App() {
                         setActiveTab("donate");
                       })
                     }
-                    className="inline-flex items-center gap-2 rounded-xl bg-amber-400 px-4 py-2.5 text-xs font-semibold text-hearth-950 transition hover:bg-amber-300"
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#FF5A1F] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#ff6d38]"
                   >
                     Offer Free Donation / Book Pickup →
                   </button>
@@ -499,6 +517,40 @@ export default function App() {
         {/* Right Sidebar (Home Page Only) */}
         {activeTab === "feed" && (
           <aside className="space-y-4 lg:col-span-3">
+            <div className="frost-card rounded-2xl p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[11px] font-bold uppercase tracking-wider text-cream-200/80">
+                  Why Donate Through KindTurtle
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("why")}
+                  className="text-[11px] font-medium text-[#14B8A6] hover:underline"
+                >
+                  More →
+                </button>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2.5 text-[11px] text-cream-200/85">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#14B8A6]">✓</span> Super Convenient
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#14B8A6]">♥</span> Feel Good Factor
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#14B8A6]">★</span> Donations Valued
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#14B8A6]">✓</span> Transparent Process
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#14B8A6]">✦</span> Impact Rewards
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-[#14B8A6]">♣</span> Save Environment
+                </div>
+              </div>
+            </div>
             <div className="frost-card rounded-2xl p-4">
               <h2 className="font-display text-sm font-semibold text-cream-100">
                 Quick Actions

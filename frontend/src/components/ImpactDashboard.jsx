@@ -27,8 +27,8 @@ export default function ImpactDashboard({ relays, needs, animals }) {
   }, [relays, needs, animals]);
 
   return (
-    <div className="space-y-4">
-      <div className="frost-card rounded-2xl p-5">
+    <div className="divide-y divide-[#272729]">
+      <div className="pb-5">
         <h2 className="font-display text-xl font-semibold text-cream-100">
           Live Impact Dashboard
         </h2>
@@ -80,11 +80,11 @@ export default function ImpactDashboard({ relays, needs, animals }) {
       </div>
 
       {stats.completedRelays.length === 0 ? (
-        <div className="frost-card rounded-2xl p-6 text-center text-xs text-cream-200/70">
+        <div className="py-6 text-xs text-cream-200/70">
           No completed (DELIVERED / DONE) relays recorded yet.
         </div>
       ) : (
-        <div className="frost-card rounded-2xl p-4">
+        <div className="pt-4">
           <h3 className="mb-3 text-sm font-semibold text-cream-100">
             Recent Completed Relays
           </h3>

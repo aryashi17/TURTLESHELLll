@@ -117,10 +117,10 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
   };
 
   return (
-    <div className="frost-card rounded-2xl p-5 space-y-4">
-      <div className="flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-300">
-          <PawPrint className="h-5 w-5" />
+    <div className="divide-y divide-[#272729]">
+      <div className="flex items-center gap-2.5 pb-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1A282D] text-sky-300">
+          <PawPrint className="h-4 w-4" />
         </div>
         <div>
           <h2 className="font-display text-lg font-semibold text-cream-100">
@@ -131,6 +131,8 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
           </p>
         </div>
       </div>
+
+      <div className="space-y-4 pt-4">
 
       {aiStatus && (
         <div className="flex items-center gap-2 rounded-xl border border-[#14B8A6]/40 bg-[#14B8A6]/10 p-3 text-xs text-[#14B8A6]">
@@ -282,6 +284,7 @@ export default function ActionHub({ member, onOpenAuth, onCreated, onError }) {
           {submitting ? "Submitting Rescue Pin..." : "Pin Street Animal for AI Triage"}
         </button>
       </form>
+      </div>
     </div>
   );
 }

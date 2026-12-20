@@ -74,8 +74,8 @@ export default function AdminVerification({
   const status = profile?.verificationStatus || (profile?.verified ? "VERIFIED" : "UNVERIFIED");
 
   return (
-    <div className="space-y-4">
-      <div className="frost-card rounded-2xl p-5">
+    <div className="divide-y divide-[#272729]">
+      <div className="pb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
@@ -178,7 +178,7 @@ export default function AdminVerification({
       </div>
 
       {/* Admin Review Queue */}
-      <div className="frost-card rounded-2xl p-5">
+      <div className="pt-5">
         <h3 className="font-display text-base font-semibold text-cream-100">
           Admin Verification Queue
         </h3>

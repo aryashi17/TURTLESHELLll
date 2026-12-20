@@ -96,8 +96,8 @@ export default function MyRelays({ member, relays, onOpenAuth, onRefresh, onConf
   };
 
   return (
-    <div className="space-y-4 animate-fade-up">
-      <div className="frost-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+    <div className="divide-y divide-[#272729]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
         <div>
           <h2 className="font-display text-xl font-semibold text-cream-50">
             My Relays &amp; 4-Digit OTP Handover

@@ -56,7 +56,9 @@ export default function PostNeedWizard({ user, onRequireAuth, onSuccess }) {
         method: "POST",
         body: JSON.stringify({
           category,
+          title: item.trim(),
           item: item.trim(),
+          totalQty: Number(quantity),
           quantity: Number(quantity),
           ageGroup,
           condition,
@@ -78,10 +80,10 @@ export default function PostNeedWizard({ user, onRequireAuth, onSuccess }) {
   }
 
   return (
-    <div className="frost-card rounded-2xl p-5">
-      <div className="mb-4 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-          <PackagePlus className="h-5 w-5" />
+    <div className="divide-y divide-[#272729]">
+      <div className="flex items-center gap-2.5 pb-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1A282D] text-amber-300">
+          <PackagePlus className="h-4 w-4" />
         </div>
         <div>
           <h2 className="font-display text-lg font-semibold text-cream-100">
@@ -106,7 +108,7 @@ export default function PostNeedWizard({ user, onRequireAuth, onSuccess }) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={handleSubmit} className="grid gap-4 pt-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-xs text-cream-200/80">Category</label>
           <select

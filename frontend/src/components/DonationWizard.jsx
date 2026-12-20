@@ -95,13 +95,16 @@ export default function DonationWizard({
         body: JSON.stringify({
           needId: linkedNeed?.needId || linkedNeed?.id || undefined,
           serviceMode,
+          title: `${Number(quantity)} × ${item.trim()}`,
           category,
           item: item.trim(),
           ageGroup,
           condition,
+          qty: Number(quantity),
           quantity: Number(quantity),
           lat: Number(lat),
           lng: Number(lng),
+          photoKey: mediaKey || "",
           mediaKey,
         }),
       });
@@ -121,10 +124,10 @@ export default function DonationWizard({
   }
 
   return (
-    <div className="frost-card rounded-2xl p-5">
-      <div className="mb-4 flex items-center gap-2.5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
-          <HeartHandshake className="h-5 w-5" />
+    <div className="divide-y divide-[#272729]">
+      <div className="flex items-center gap-2.5 pb-4">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1A282D] text-[#14B8A6]">
+          <HeartHandshake className="h-4 w-4" />
         </div>
         <div>
           <h2 className="font-display text-lg font-semibold text-cream-100">
@@ -137,6 +140,8 @@ export default function DonationWizard({
           </p>
         </div>
       </div>
+
+      <div className="pt-4">
 
       {/* Arrow-Progress Stepper */}
       <div className="mb-5 grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -362,6 +367,7 @@ export default function DonationWizard({
           )}
         </div>
       </form>
+      </div>
     </div>
   );
 }

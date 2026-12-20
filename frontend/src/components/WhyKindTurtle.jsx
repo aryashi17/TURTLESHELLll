@@ -44,8 +44,8 @@ const PILLARS = [
 
 export default function WhyKindTurtle({ onOfferDonation, onExploreFeed }) {
   return (
-    <div className="space-y-5">
-      <div className="frost-card rounded-2xl p-6 sm:p-8">
+    <div className="divide-y divide-[#272729]">
+      <div className="pb-6">
         <div className="flex flex-wrap items-center gap-3">
           <img
             src="/kindturtle-logo.jpg"
