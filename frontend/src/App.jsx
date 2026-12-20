@@ -193,15 +193,28 @@ export default function App() {
             </button>
           </div>
 
-          <div className="relative hidden max-w-md flex-1 md:block">
-            <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-cream-200/40" />
+          <div className="relative flex-1 max-w-xl">
+            <Search className="pointer-events-none absolute left-3.5 top-2.5 h-4 w-4 text-cream-200/50" />
             <input
               type="text"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search needs, blankets, street animals..."
-              className="w-full rounded-xl border border-white/10 bg-white/5 py-2 pl-9 pr-3 text-xs text-cream-100 placeholder:text-cream-200/40 outline-none focus:border-amber-400/40"
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                if (activeTab !== "feed") setActiveTab("feed");
+              }}
+              placeholder="Search kindturtle (needs, verified NGOs, donations)..."
+              className="w-full rounded-full border border-[#272729] bg-[#1A282D]/60 py-2 pl-10 pr-8 text-xs text-cream-100 placeholder:text-cream-200/45 outline-none focus:border-[#14B8A6]/60"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery("")}
+                className="absolute right-2.5 top-2 rounded-full p-0.5 text-cream-200/60 hover:text-cream-100"
+                aria-label="Clear search"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
